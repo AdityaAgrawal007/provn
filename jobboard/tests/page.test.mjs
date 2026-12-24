@@ -73,6 +73,26 @@ test("selecting a job keeps the same buttons, so keyboard focus stays on the pre
   assert.deepEqual(selected(), ["Backend Developer"]);
 });
 
+// Every text in the job detail, in page order.
+const texts = (node = document.getElementById("job-detail")) =>
+  [node.textContent, ...node.children.flatMap((child) => texts(child))].filter(Boolean);
+
+test("the proof margin lists each skill of the selected job as not checked yet", () => {
+  for (const job of App.page.getState().jobs) {
+    App.page.selectJob(job.id);
+    const shown = texts();
+    assert.ok(shown.includes(job.title));
+    assert.equal(shown.filter((text) => text === "Not checked yet").length, job.skills.length, job.id);
+    for (const skill of job.skills) {
+      assert.ok(shown.includes(skill), skill);
+      assert.ok(shown.some((text) => text.startsWith(`The code uses ${skill}: `) && !text.includes("undefined")), skill);
+    }
+    assert.match(shown.join(" "), /planned and not running yet/);
+    assert.match(document.getElementById("selection-status").textContent, new RegExp(`^${job.title} selected`));
+  }
+  App.page.selectJob("backend");
+});
+
 test("an unknown id changes nothing", () => {
   const state = App.page.getState();
   const shown = list().children;

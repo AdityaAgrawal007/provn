@@ -5,7 +5,7 @@
       "name": "provn_job_board",
       "front_man": "application_assistant",
       "hocon": "./provn_job_board.network.json",
-      "description": "Ask about the sample jobs and pick one to apply for.",
+      "description": "Ask about the sample jobs and pick one.",
       "tags": ["agentified-website"],
       "sample_queries": [
         "Which jobs are open?",
@@ -29,7 +29,7 @@
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
-  "theme": { "primary": "#1f4d3a" },
+  "theme": { "primary": "#2433b8" },
   "linking": {
     "protocol": "nsdeploy-link/v1",
     "exports": [

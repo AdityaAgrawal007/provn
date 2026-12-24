@@ -2,3 +2,6 @@ node_modules/
 vendor/
 .wrangler/
 .dev.vars
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/

@@ -13,8 +13,23 @@ test("shows one card per role with its location, summary and skills", () => {
   assert.equal(cards.length, 3);
   cards.forEach((card, i) => {
     const role = data.roles[i];
-    assert.deepEqual(card.children.map((child) => child.textContent),
+    assert.deepEqual(card.children.slice(0, 4).map((child) => child.textContent),
       [role.title, role.location, role.summary, `Required skills: ${role.skills.join(", ")}`]);
+    assert.equal(card.children.length, 5);
+  });
+});
+
+test("says how each role's skills will be checked, and that the checks are coming", () => {
+  document.getElementById("roles").children.forEach((card, i) => {
+    const [heading, list] = card.children[4].children;
+    assert.match(heading.textContent, /coming/);
+    const rows = list.children.map((row) => row.children.map((child) => child.textContent));
+    assert.deepEqual(rows.map((row) => row[0]), data.roles[i].skills);
+    for (const [skill, how, ...rest] of rows) {
+      assert.deepEqual(rest, [], skill);
+      assert.match(how, /^Will look for \S/, skill);
+      assert.doesNotMatch(how, /undefined/, skill);
+    }
   });
 });
 

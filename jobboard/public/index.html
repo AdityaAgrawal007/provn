@@ -10,11 +10,20 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
-<main>
+<header class="bar">
   <h1>Provn</h1>
-  <p>Apply with proof of your work. These jobs and the company are made up for this demo.</p>
-  <h2>Open jobs</h2>
-  <ul id="jobs" class="jobs"></ul>
+  <p class="where">Job board</p>
+  <p class="demo">Apply with proof of your work. These jobs and the company are made up for this demo.</p>
+  <a href="#assistant">Ask the assistant</a>
+</header>
+<main class="board">
+  <div class="open">
+    <h2>Open jobs</h2>
+    <ul id="jobs" class="jobs"></ul>
+  </div>
+  <div class="work">
+    <div id="job-detail" class="detail"></div>
+    <p id="selection-status" class="visually-hidden" role="status"></p>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the application assistant</h2>
     <p>It can tell you about these jobs and select one for you.</p>
@@ -29,6 +38,7 @@
       <div data-ns-slot="settings"></div>
     </div>
   </section>
+  </div>
 </main>
 </body>
 </html>

@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T00:00:00Z",
+  "title": "Design System: Provn",
+  "extensions": {
+    "colorMeta": {
+      "proof-stock": {
+        "role": "neutral",
+        "displayName": "Proof Stock",
+        "canonical": "#f7f8fb",
+        "tonalRamp": [
+          "#1c2130",
+          "#2c3758",
+          "#3f4f7e",
+          "#5266a3",
+          "#7788bb",
+          "#a0accf",
+          "#c9cfe4",
+          "#eff1f6"
+        ]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "ultramarine": {
+        "role": "primary",
+        "displayName": "Ultramarine",
+        "canonical": "#2433b8",
+        "tonalRamp": [
+          "#12163b",
+          "#161f6f",
+          "#1f2c9e",
+          "#2839cd",
+          "#5462de",
+          "#8891e8",
+          "#bbc0f2",
+          "#ebedf9"
+        ]
+      },
+      "proof-magenta": {
+        "role": "secondary",
+        "displayName": "Proof Magenta",
+        "canonical": "#d6116e",
+        "tonalRamp": [
+          "#400c25",
+          "#7b0a3f",
+          "#af0e5a",
+          "#e31275",
+          "#f04294",
+          "#f47bb4",
+          "#f9b3d4",
+          "#fbeaf2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#14161f",
+        "tonalRamp": [
+          "#20222d",
+          "#343951",
+          "#4a5173",
+          "#606a95",
+          "#838baf",
+          "#a8aec7",
+          "#cdd1df",
+          "#f0f1f4"
+        ]
+      },
+      "soft-ink": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#4a4f63",
+        "tonalRamp": [
+          "#22242b",
+          "#393d4c",
+          "#51566c",
+          "#69708c",
+          "#8a90a8",
+          "#adb1c2",
+          "#d0d3dc",
+          "#f1f1f4"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5d8e6",
+        "tonalRamp": [
+          "#1e212e",
+          "#313753",
+          "#464f76",
+          "#5b6699",
+          "#7f88b3",
+          "#a5acca",
+          "#ccd0e1",
+          "#f0f1f5"
+        ]
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "#7d829b",
+        "tonalRamp": [
+          "#22242a",
+          "#3a3d4b",
+          "#52566b",
+          "#6a708a",
+          "#8c90a6",
+          "#aeb1c1",
+          "#d1d3dc",
+          "#f1f1f4"
+        ]
+      },
+      "blue-wash": {
+        "role": "neutral",
+        "displayName": "Blue Wash",
+        "canonical": "#eef0fa",
+        "tonalRamp": [
+          "#161b37",
+          "#1e2a66",
+          "#2b3c92",
+          "#384ebd",
+          "#6174d1",
+          "#919edf",
+          "#c0c7ec",
+          "#edeff8"
+        ]
+      },
+      "inactive-fill": {
+        "role": "neutral",
+        "displayName": "Inactive Fill",
+        "canonical": "#eceef6",
+        "tonalRamp": [
+          "#1b2031",
+          "#2b345a",
+          "#3d4a80",
+          "#4f60a6",
+          "#7583bd",
+          "#9ea8d1",
+          "#c8cde5",
+          "#eff0f6"
+        ]
+      },
+      "inactive-stroke": {
+        "role": "neutral",
+        "displayName": "Inactive Stroke",
+        "canonical": "#c3c7da",
+        "tonalRamp": [
+          "#1f222e",
+          "#333852",
+          "#485075",
+          "#5d6797",
+          "#8189b1",
+          "#a7adc9",
+          "#cdd0e0",
+          "#f0f1f5"
+        ]
+      },
+      "northwind-green": {
+        "role": "northwind",
+        "displayName": "Northwind Green",
+        "canonical": "#0b5d52",
+        "tonalRamp": [
+          "#0e3e38",
+          "#0e7769",
+          "#14a995",
+          "#1adbc1",
+          "#49e9d4",
+          "#7ff0e1",
+          "#b6f6ee",
+          "#eafaf8"
+        ]
+      },
+      "northwind-amber": {
+        "role": "northwind",
+        "displayName": "Northwind Amber",
+        "canonical": "#ffc83d",
+        "tonalRamp": [
+          "#453308",
+          "#855f00",
+          "#bd8700",
+          "#f5af00",
+          "#ffc533",
+          "#ffd770",
+          "#ffe8ad",
+          "#fcf7e8"
+        ]
+      },
+      "northwind-ink": {
+        "role": "northwind",
+        "displayName": "Northwind Ink",
+        "canonical": "#10211e",
+        "tonalRamp": [
+          "#1c312d",
+          "#2b5951",
+          "#3e7f74",
+          "#50a596",
+          "#76bcb0",
+          "#9fd0c8",
+          "#c8e4df",
+          "#eff6f5"
+        ]
+      },
+      "northwind-soft-ink": {
+        "role": "northwind",
+        "displayName": "Northwind Soft Ink",
+        "canonical": "#45574f",
+        "tonalRamp": [
+          "#232a27",
+          "#3b4a43",
+          "#536960",
+          "#6c897c",
+          "#8da59a",
+          "#afc0b9",
+          "#d1dbd7",
+          "#f1f3f2"
+        ]
+      },
+      "northwind-rule": {
+        "role": "northwind",
+        "displayName": "Northwind Rule",
+        "canonical": "#cbd9d5",
+        "tonalRamp": [
+          "#212b28",
+          "#384d47",
+          "#506d65",
+          "#678d83",
+          "#89a9a0",
+          "#acc3bc",
+          "#d0ddd9",
+          "#f1f4f3"
+        ]
+      },
+      "northwind-pale": {
+        "role": "northwind",
+        "displayName": "Northwind Pale",
+        "canonical": "#eef4f2",
+        "tonalRamp": [
+          "#202d28",
+          "#345147",
+          "#4a7365",
+          "#609583",
+          "#83afa0",
+          "#a8c7bd",
+          "#cddfd9",
+          "#f0f4f3"
+        ]
+      },
+      "northwind-mast-rule": {
+        "role": "northwind",
+        "displayName": "Northwind Mast Rule",
+        "canonical": "#3c7d74",
+        "tonalRamp": [
+          "#1b312e",
+          "#2b5a53",
+          "#3d8076",
+          "#4fa599",
+          "#75bdb3",
+          "#9fd1ca",
+          "#c8e5e1",
+          "#eff6f5"
+        ]
+      },
+      "northwind-field-stroke": {
+        "role": "northwind",
+        "displayName": "Northwind Field Stroke",
+        "canonical": "#6d827a",
+        "tonalRamp": [
+          "#242927",
+          "#3c4844",
+          "#566760",
+          "#70857d",
+          "#90a29b",
+          "#b1beb9",
+          "#d3dad7",
+          "#f1f3f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Chosen job title."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Each claimed skill."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Job titles and section headings."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Job summary."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default Provn text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and controls."
+      },
+      "northwind-display": {
+        "displayName": "Northwind Display",
+        "purpose": "Northwind hero."
+      },
+      "northwind-headline": {
+        "displayName": "Northwind Headline",
+        "purpose": "Northwind section heads."
+      },
+      "northwind-body": {
+        "displayName": "Northwind Body",
+        "purpose": "Default Northwind text."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "mark-in",
+        "value": "0.5s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Margin marks written in from the left when a job opens; note delayed 0.12s; off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "one-column-work",
+        "value": "1180px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "description": "Provn's single ultramarine bar.",
+      "html": "<header class=\"ds-bar\"><strong>Provn</strong><span class=\"ds-where\">Job board</span><a href=\"#\">Ask the assistant</a></header>",
+      "css": ".ds-bar{display:flex;align-items:center;gap:32px;min-height:56px;padding:0 24px;background:#2433b8;color:#fff;font:600 15px 'Libre Franklin', Arial, sans-serif}.ds-bar strong{font:800 23px 'Schibsted Grotesk', Arial, sans-serif}.ds-where{align-self:stretch;display:flex;align-items:center;border-bottom:3px solid #fff}.ds-bar a{margin-left:auto;color:#fff;font-size:14px;text-underline-offset:3px}.ds-bar a:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "refersTo": "bar"
+    },
+    {
+      "name": "Job Row",
+      "kind": "custom",
+      "description": "One open job; the whole row selects it.",
+      "html": "<div class=\"ds-job\"><h3>Backend Developer</h3><p>Northwind Labs (made up) · Pune</p><button type=\"button\">Select this job</button></div>",
+      "css": ".ds-job{position:relative;background:#fff;color:#14161f;border-top:1px solid #d5d8e6;border-bottom:1px solid #d5d8e6;padding:16px 24px;font:400 13.5px/1.5 'Libre Franklin', Arial, sans-serif}.ds-job:hover{background:#eef0fa}.ds-job h3{margin:0 0 4px;font:700 17px/1.15 'Schibsted Grotesk', Arial, sans-serif}.ds-job p{margin:0;color:#4a4f63}.ds-job button{margin-top:8px;padding:0;border:0;background:none;color:#2433b8;font:600 13.5px 'Libre Franklin', Arial, sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-job button::after{content:'';position:absolute;inset:0}.ds-job button:focus-visible{outline:0}.ds-job:has(button:focus-visible){outline:3px solid #2433b8;outline-offset:-3px}",
+      "refersTo": "job-row"
+    },
+    {
+      "name": "Selected Job Row",
+      "kind": "custom",
+      "description": "The chosen job.",
+      "html": "<div class=\"ds-job-on\"><h3>Backend Developer</h3><p>Northwind Labs (made up) · Pune</p><span>Selected</span></div>",
+      "css": ".ds-job-on{background:#2433b8;color:#fff;padding:16px 24px;font:400 13.5px/1.5 'Libre Franklin', Arial, sans-serif}.ds-job-on h3{margin:0 0 4px;font:700 17px/1.15 'Schibsted Grotesk', Arial, sans-serif}.ds-job-on p{margin:0}.ds-job-on span{font-weight:600}",
+      "refersTo": "job-row-selected"
+    },
+    {
+      "name": "Claim And Margin Note",
+      "kind": "custom",
+      "description": "Signature: a claimed skill joined to its planned checks.",
+      "html": "<div class=\"ds-claim\"><div class=\"ds-line\"><h3>Python</h3><span class=\"ds-lead\"></span><span class=\"ds-query\">?</span></div><div class=\"ds-note\"><strong>Not checked yet</strong><ul><li>The repository exists and is public</li></ul></div></div>",
+      "css": ".ds-claim{background:#f7f8fb;border-top:1px solid #d5d8e6;color:#14161f;font:400 14px/1.5 'Libre Franklin', Arial, sans-serif}.ds-line{display:flex;align-items:flex-start;padding:18px 20px 12px}.ds-line h3{margin:0;font:700 28px/1.15 'Schibsted Grotesk', Arial, sans-serif;padding-bottom:9px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0 4q5-4 10 0t10 0' fill='none' stroke='%23d6116e' stroke-width='1.6'/%3E%3C/svg%3E\") left bottom repeat-x}.ds-lead{flex:1;position:relative;height:2px;margin:21px 0 0 14px;background:#d6116e}.ds-lead::before{content:'';position:absolute;left:0;top:-3px;width:8px;height:8px;border:solid #d6116e;border-width:2px 0 0 2px;background:#f7f8fb;transform:rotate(45deg)}.ds-query{display:grid;place-items:center;width:36px;height:36px;margin-top:4px;border:2px solid #d6116e;border-radius:50%;background:#fff;color:#d6116e;font:700 20px/1 'Schibsted Grotesk', Arial, sans-serif}.ds-note{background:#fff;border-top:2px solid #d6116e;padding:12px 20px 14px}.ds-note strong{font:700 17px 'Schibsted Grotesk', Arial, sans-serif;color:#d6116e}.ds-note ul{list-style:none;margin:8px 0 0;padding:0}.ds-note li{position:relative;padding-left:23px}.ds-note li::before{content:'';position:absolute;left:0;top:4px;width:13px;height:13px;border:1.5px solid #d6116e}",
+      "refersTo": "query-mark"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "description": "Repository field.",
+      "html": "<input class=\"ds-input\" type=\"url\" placeholder=\"https://github.com/your-name/your-project\">",
+      "css": ".ds-input{width:100%;height:42px;padding:0 12px;border:1px solid #7d829b;border-radius:4px;background:#fff;color:#14161f;font:400 15px 'Libre Franklin', Arial, sans-serif;caret-color:#2433b8}.ds-input::placeholder{color:#4a4f63}.ds-input:focus-visible{outline:3px solid #2433b8;outline-offset:2px}.ds-input:disabled{background:#eceef6;border-color:#c3c7da;cursor:not-allowed}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Unavailable Button",
+      "kind": "button",
+      "description": "A feature that is not built yet.",
+      "html": "<button class=\"ds-btn-off\" type=\"button\" disabled>Check evidence (coming)</button>",
+      "css": ".ds-btn-off{height:42px;padding:0 18px;border:1px solid #c3c7da;border-radius:4px;background:#eceef6;color:#4a4f63;font:600 14px 'Libre Franklin', Arial, sans-serif}",
+      "refersTo": "button-disabled"
+    },
+    {
+      "name": "Northwind Masthead",
+      "kind": "nav",
+      "description": "The other company's green field and compass.",
+      "html": "<header class=\"ds-mast\"><span class=\"ds-compass\"></span><strong>Northwind Labs</strong><a href=\"#\">Ask the hiring desk</a></header>",
+      "css": ".ds-mast{display:flex;align-items:center;gap:10px;padding:18px 20px;background:#0b5d52;color:#fff;border-bottom:1px solid #3c7d74;font:600 15px 'Libre Franklin', Arial, sans-serif}.ds-compass{width:20px;height:24px;background:#ffc83d;clip-path:polygon(50% 0,100% 100%,50% 74%,0 100%)}.ds-mast strong{font-size:19px;font-weight:800}.ds-mast a{margin-left:auto;color:#fff;text-underline-offset:3px}.ds-mast a:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}",
+      "refersTo": "northwind-masthead"
+    },
+    {
+      "name": "Northwind Check Panel",
+      "kind": "card",
+      "description": "Square pale panel of planned checks.",
+      "html": "<div class=\"ds-nw-checks\"><h4>How each skill will be checked (coming)</h4><ul><li><strong>Python</strong><span>Will look for .py source files</span></li></ul></div>",
+      "css": ".ds-nw-checks{background:#eef4f2;color:#10211e;padding:16px 20px;font:400 14px/1.55 'Libre Franklin', Arial, sans-serif}.ds-nw-checks h4{margin:0 0 6px;font-size:14px;font-weight:600}.ds-nw-checks ul{list-style:none;margin:0;padding:0}.ds-nw-checks li{display:grid;padding:8px 0;border-top:1px solid #cbd9d5}.ds-nw-checks strong{font-size:16px;font-weight:800}",
+      "refersTo": "northwind-check-panel"
+    }
+  ],
+  "narrative": {
+    "northStar": "Marked Proof",
+    "overview": "Every skill is a claim waiting to be proofed. The page reads like a printer's proof: cool stock, ink text, hairline rules, and correction marks in the margin that stay until the code is checked. The proof of work is what a visitor notices first. It is an operating surface, not a card-grid job portal with a chat box.\n\nThe system holds two identities on two origins. Provn is the proofing desk: ultramarine bar and selection, magenta marks, Schibsted Grotesk headings. Northwind Labs is a made-up employer with its own look: a deep green field, one amber compass, Libre Franklin throughout and square corners. The two must never be mistaken for one company.\n\nConfirmed rejections: a generic AI-app look, a stiff HR portal, anything too playful or too busy.",
+    "keyCharacteristics": [
+      "Flat surfaces separated by hairline rules.",
+      "Magenta is reserved for proof marks.",
+      "Each claim is joined to its margin note by a drawn leader and query mark.",
+      "Status is written out in words; there are no scores.",
+      "Northwind shares none of Provn's marks or ultramarine."
+    ],
+    "rules": [
+      {
+        "name": "The Correction Ink Rule",
+        "body": "Magenta marks something awaiting proof. It is never a button, link or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Companies Rule",
+        "body": "No Provn color, margin mark or display face appears on Northwind, and no Northwind green or amber appears on Provn.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** keep magenta for proof marks and their status.",
+      "**Do** join every claim to its note, on the margin at wide widths and directly under it when narrow.",
+      "**Do** state status in words, such as \"Not checked yet\", and label unbuilt features \"coming\".",
+      "**Do** keep surfaces flat and separate them with rules and tone.",
+      "**Do** keep Northwind square, green and clearly another company."
+    ],
+    "donts": [
+      "**Don't** show scores, or claim a check that is not running.",
+      "**Don't** turn jobs into a card grid with a chat box beside it.",
+      "**Don't** use Provn's marks, ultramarine or Schibsted Grotesk on Northwind.",
+      "**Don't** load fonts or styles from another origin.",
+      "**Don't** edit `public/runtime/`; theme it from outside."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "65e84c227f2cb0d70eb324f41cb3d6faf5ceaf2b40c61620c999e9f139edf198"
+  }
+}

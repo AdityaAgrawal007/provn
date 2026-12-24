@@ -1,44 +1,79 @@
-:root { --ink: #1f2328; --muted: #59636e; --line: #d8d5cc; --paper: #faf9f6; --brand: #1d3b6b; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
-main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
-h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
-.roles { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.role { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; }
-.role h3 { margin: 0; }
-.meta { color: var(--muted); margin: 4px 0; font-size: 14px; }
-.skills { font-size: 14px; font-weight: 600; }
-.decision { font-weight: 600; }
-/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
-.assistant { margin-top: 48px; }
+/* Northwind Labs, a made-up company with its own look: a deep green field, one amber
+   compass mark, Libre Franklin throughout and square corners. */
+@font-face { font-family: "Libre Franklin"; font-weight: 400; font-display: swap; src: url("fonts/libre-franklin-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Libre Franklin"; font-weight: 600; font-display: swap; src: url("fonts/libre-franklin-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Libre Franklin"; font-weight: 800; font-display: swap; src: url("fonts/libre-franklin-latin-800-normal.woff2") format("woff2"); }
 
-/* The runtime reads these variables for its chat, settings and agent panels.
-   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
-   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
-   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
-   --ns-accent also underlines the chat header. */
-#agent-app {
-  --ns-font: system-ui, sans-serif;
-  --ns-bg: #ffffff;
-  --ns-fg: #1f2328;
-  --ns-primary: #1d3b6b;
-  --ns-accent: #1d3b6b;
-  --ns-border: #d0d7de;
-  --ns-panelbg: #ffffff;
-  --ns-msgbg: #f6f8fa;
-  --ns-muted: #59636e;
+:root {
+  --field: #0b5d52; --deep: #073f38; --amber: #ffc83d; --ink: #10211e; --soft: #45574f; --rule: #cbd9d5; --pale: #eef4f2;
+  --text: "Libre Franklin", Arial, sans-serif;
+  color-scheme: light;
 }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: #9db5af #fff; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.55 var(--text); }
+::selection { background: var(--amber); color: var(--ink); }
+input { caret-color: var(--field); }
+h1, h2, h3, h4 { line-height: 1.15; margin: 0; text-wrap: balance; }
+p, ul { margin: 0; }
+a { color: var(--field); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--field); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
 
-.assistant-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 16px;
+.mast { background: var(--field); color: #fff; }
+.mast a { color: #fff; font-size: 15px; font-weight: 600; }
+.mast :focus-visible { outline-color: var(--amber); }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding-top: 18px; padding-bottom: 18px; border-bottom: 1px solid #3c7d74; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; }
+.compass { width: 20px; height: 24px; background: var(--amber); clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); }
+.hero { padding-top: 56px; padding-bottom: 56px; }
+.hero h1 { font-size: clamp(36px, 6vw, 68px); font-weight: 800; letter-spacing: -.025em; }
+.hero p { margin-top: 16px; font-size: 18px; max-width: 60ch; }
+
+main > h2, .apply h2 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+main > h2 { padding-top: 48px; margin-bottom: 20px; }
+.roles { list-style: none; padding: 0; border-bottom: 2px solid var(--ink); }
+.role { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px; padding: 28px 0; border-top: 2px solid var(--ink); }
+.role > * { grid-column: 1; }
+.role h3 { font-size: 23px; font-weight: 800; }
+.meta { color: var(--soft); font-size: 14px; margin: 4px 0 10px; }
+.skills { font-size: 14px; font-weight: 600; margin-top: 10px; }
+.role > .checks { grid-column: 2; grid-row: 1 / span 4; background: var(--pale); padding: 16px 20px; }
+.checks h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.checks ul { list-style: none; padding: 0; }
+.checks li { display: grid; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 14px; }
+.checks strong { font-size: 16px; font-weight: 800; }
+.checks .how { color: var(--ink); }
+
+.apply { margin-top: 48px; }
+.apply ul { margin: 14px 0; padding-left: 20px; max-width: 68ch; }
+.apply li { margin-bottom: 4px; }
+.apply p { max-width: 68ch; margin-top: 10px; }
+.decision { font-weight: 600; }
+
+.assistant { margin-top: 56px; padding: 32px 0 56px; border-top: 2px solid var(--ink); }
+.assistant > * { max-width: 760px; }
+.assistant h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+.assistant p { font-size: 15px; color: var(--soft); }
+#assistant-status { color: var(--ink); font-weight: 600; margin-top: 8px; }
+
+/* The runtime reads these variables for its chat, settings and agent panels. White text
+   sits on --ns-primary and --ns-accent. */
+#agent-app {
+  --ns-font: var(--text);
+  --ns-bg: #ffffff;
+  --ns-fg: #10211e;
+  --ns-primary: #0b5d52;
+  --ns-accent: #0b5d52;
+  --ns-border: #cbd9d5;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #eef4f2;
+  --ns-muted: #45574f;
+  --ns-radius: 0;
   margin-top: 16px;
 }
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 12px 0; }
 
-/* Set the height once the runtime has mounted the chat, so a failed load leaves no
-   empty box. */
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
 /* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
    --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat { background: var(--ns-bg); }
@@ -83,14 +118,38 @@ h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
 
+/* The chat is as tall as its messages, up to a limit, so it starts as a small input. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { height: auto; min-height: 0; border-radius: 0; border: 2px solid var(--ink); }
+#agent-app .ns-msgs { flex: 0 1 auto; max-height: 440px; }
+#agent-app .ns-inputbar input { height: 42px; border-color: #6d827a; border-radius: 0; font: 400 15px var(--text); }
+#agent-app .ns-inputbar button { border-radius: 0; font: 600 14px var(--text); }
+#agent-app .ns-title { font: 800 16px var(--text); }
+#agent-app .ns-agents h3 { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
+#agent-app .ns-agents, #agent-app .ns-anode, #agent-app .ns-devtoggle, #agent-app .ns-widget { border-radius: 0; }
+#agent-app .ns-settings, #agent-app .ns-settings-body input, #agent-app .ns-settings-body select { font-size: 14px; }
+#agent-app .ns-key-providers small, #agent-app .ns-hint { font-size: 12px; }
+/* The runtime's key prompt and settings buttons stay neutral, so they do not compete
+   with the page. */
+#agent-app .ns-llmbadge { border-radius: 0; }
+#agent-app .ns-llmbadge.error[title^="To start"] { background: #fff; color: var(--ink); border: 1px solid #6d827a; }
+#agent-app .ns-key-help, #agent-app .ns-key-providers a,
+#agent-app .ns-settings-body button { background: #fff; color: var(--ink); border: 1px solid #6d827a; border-radius: 0; }
+#agent-app .ns-key-help { border-color: var(--ns-border); }
+#agent-app .ns-key-help > a { color: var(--ink); }
+#agent-app .ns-settings-body button:hover:not(:disabled), #agent-app .ns-key-providers a:hover { background: #eef4f2; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #agent-app *, #agent-app *::before { animation: none !important; transition: none !important; }
+}
+
 /* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
    Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
    wrapped buttons lined up on the left. */
-body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog h2 { margin: 0 0 12px; font: 800 1.25em var(--text); }
 body > dialog button { margin-right: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two
    choices do not look the same. */
-.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 2px solid var(--ink); border-radius: 0; padding: 24px; font: 16px var(--text); }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
 .assistant-review dt { font-weight: 600; }
 .assistant-review dd { margin: 0; overflow-wrap: anywhere; }
@@ -99,7 +158,10 @@ body > dialog button { margin-right: 8px; }
 .assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
 
 @media (max-width: 760px) {
-  .assistant-panels { grid-template-columns: 1fr; }
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .hero { padding-top: 36px; padding-bottom: 36px; }
+  .role { display: block; }
+  .role > .checks { margin-top: 16px; padding: 14px 16px; }
   /* On a phone, each detail goes under its label, so an email is not split. */
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }

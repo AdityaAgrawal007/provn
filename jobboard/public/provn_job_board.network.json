@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Ask about the sample jobs on Provn and pick one to apply for.",
+    "description": "Ask about the sample jobs and pick one.",
     "sample_queries": [
       "Which jobs are open?",
       "What skills does the frontend job need?",

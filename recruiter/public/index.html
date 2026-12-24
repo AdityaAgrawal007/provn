@@ -10,15 +10,25 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
-<main>
-  <h1>Careers at Northwind Labs</h1>
-  <p id="company-note">Northwind Labs is a made-up company, created for this demo.</p>
+<header class="mast">
+  <div class="wrap bar">
+    <p class="brand"><span class="compass" aria-hidden="true"></span>Northwind Labs</p>
+    <a href="#assistant">Ask the hiring desk</a>
+  </div>
+  <div class="wrap hero">
+    <h1>Careers at Northwind Labs</h1>
+    <p id="company-note">Northwind Labs is a made-up company, created for this demo.</p>
+  </div>
+</header>
+<main class="wrap">
   <h2>Open roles</h2>
   <ul id="roles" class="roles"></ul>
-  <h2>What you need to apply</h2>
-  <ul id="needs"></ul>
-  <p id="later"></p>
-  <p id="decision" class="decision"></p>
+  <div class="apply">
+    <h2>What you need to apply</h2>
+    <ul id="needs"></ul>
+    <p id="later"></p>
+    <p id="decision" class="decision"></p>
+  </div>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the hiring desk</h2>
     <p>It can tell you about these roles and what you need to apply.</p>

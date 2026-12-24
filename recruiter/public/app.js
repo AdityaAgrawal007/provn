@@ -8,6 +8,33 @@ function element(tag, text, className) {
   return node;
 }
 
+// How each skill's code will be checked. The checks are planned and not running yet.
+const PLANNED_CHECKS = {
+  JavaScript: ".js source files",
+  React: "a React import and a component",
+  CSS: ".css files with styles",
+  Python: ".py source files",
+  FastAPI: "a FastAPI import and a route",
+  SQL: "SQL queries or .sql files",
+  TypeScript: ".ts source files",
+  "Node.js": "a package.json and server code",
+};
+
+function checks(role) {
+  const box = element("div", "", "checks");
+  const list = element("ul", "");
+  list.append(...role.skills.map((skill) => {
+    const row = element("li", "");
+    row.append(
+      element("strong", skill),
+      element("span", `Will look for ${PLANNED_CHECKS[skill]}`, "how"),
+    );
+    return row;
+  }));
+  box.append(element("h4", "How each skill will be checked (coming)"), list);
+  return box;
+}
+
 function card(role) {
   const item = element("li", "", "role");
   item.append(
@@ -15,6 +42,7 @@ function card(role) {
     element("p", role.location, "meta"),
     element("p", role.summary),
     element("p", `Required skills: ${role.skills.join(", ")}`, "skills"),
+    checks(role),
   );
   return item;
 }
