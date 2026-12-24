@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "node --test \"jobboard/tests/*.test.mjs\""
+    "test": "node --test \"jobboard/tests/*.test.mjs\" \"recruiter/tests/*.test.mjs\""
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

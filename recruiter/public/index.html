@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://openrouter.ai https://api.openai.com https://api.otari.ai; object-src 'none'; base-uri 'self'">
+  <title>Careers at Northwind Labs (made up)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<main>
+  <h1>Careers at Northwind Labs</h1>
+  <p id="company-note">Northwind Labs is a made-up company, created for this demo.</p>
+  <h2>Open roles</h2>
+  <ul id="roles" class="roles"></ul>
+  <h2>What you need to apply</h2>
+  <ul id="needs"></ul>
+  <p id="later"></p>
+  <p id="decision" class="decision"></p>
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask the hiring desk</h2>
+    <p>It can tell you about these roles and what you need to apply.</p>
+    <p class="assistant-note">It runs in your browser on your own AI key. Your messages and this page's data go to the AI provider you choose below.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, you can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

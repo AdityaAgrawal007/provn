@@ -1,0 +1,60 @@
+{
+  "brand": "Northwind Labs Hiring Desk",
+  "networks": [
+    {
+      "name": "provn_hiring_desk",
+      "front_man": "hiring_desk",
+      "hocon": "./provn_hiring_desk.network.json",
+      "description": "Ask about the open roles at Northwind Labs (made up) and what you need to apply.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "Which roles are open?",
+        "What skills does the backend role need?",
+        "What do I need to apply?",
+        "Can you score my application?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "mock": false,
+    "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai"
+  },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Local agents and page-local actions only." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "provn_hiring_desk",
+    "front_man": "hiring_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#1d3b6b" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "provn_hiring_desk",
+        "front_man": "hiring_desk",
+        "aliases": ["provn_hiring_desk", "hiring_desk"],
+        "url": "provn_hiring_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_role_requirements"]
+  }
+}

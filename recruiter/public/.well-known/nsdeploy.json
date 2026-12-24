@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "provn_hiring_desk",
+      "front_man": "hiring_desk",
+      "aliases": [
+        "provn_hiring_desk",
+        "hiring_desk"
+      ],
+      "url": "provn_hiring_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

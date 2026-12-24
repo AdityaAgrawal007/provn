@@ -6,6 +6,8 @@ The idea: an AI agent helps you write a job application using only your own resu
 
 **Live job board:** https://provn-jobs.provn-apply.workers.dev/
 
+**Live career page (recruiter site):** https://provn-careers.provn-apply.workers.dev/
+
 **This project is unfinished.** Only a small first part works today. The table below shows which part.
 
 ## How it is meant to work
@@ -21,7 +23,10 @@ The idea: an AI agent helps you write a job application using only your own resu
 | --- | --- |
 | Job board page with three made-up jobs and a button to select one | Works |
 | Assistant that answers questions about those jobs and selects one for you, on your own AI key | Works |
-| Recruiter site (a separate website) | Being built |
+| Recruiter site (a separate website): a bare career page listing the same three roles and what you need to apply | Live |
+| Assistant on the career page that answers about those three roles, on your own AI key | Built; its tests use a scripted model, not a real one |
+| Job board calling the recruiter site | Not linked yet |
+| Applying, or being interviewed, on the recruiter site | Not possible yet |
 | Drafting an application from your resume and projects | Planned |
 | Editing, approving and sending an application | Planned |
 | Code checks | Planned |
@@ -29,7 +34,9 @@ The idea: an AI agent helps you write a job application using only your own resu
 | Recruiter view, where a human makes the decision | Planned |
 | Clearly labelled sample run for visitors without an AI key | Planned |
 
-The jobs and the company are made up for this demo. The job board cannot draft or send applications.
+The jobs and the company are made up for this demo. Neither site can draft, send or accept applications.
+
+A keyboard focus fix to the job board is in this repository but is not yet deployed to the live site.
 
 ## Try the job board
 
@@ -38,14 +45,24 @@ The jobs and the company are made up for this demo. The job board cannot draft o
 3. To use the assistant, add your own Gemini API key in the AI model settings on the page.
 4. Ask, for example, "Which jobs are open?" or "Select the backend job for me."
 
+## Try the career page
+
+1. Open https://provn-careers.provn-apply.workers.dev/.
+2. You can read the three roles and what applicants need without any AI key.
+3. The assistant there takes your own Gemini API key, and is meant to answer questions such as "What skills does the backend role need?"
+
+The site is static files only: no server code and no database.
+
 ## Where the AI runs, and who pays
 
-An "agent" here is an AI model that can use a few actions the page offers. This one has two: read the job list, and select a job. Neither sends anything to an employer.
+An "agent" here is an AI model that can use a few actions the page offers. The job board's has two: read the job list, and select a job. Neither sends anything to an employer. The career page's has one: read the roles and what applicants need.
 
-- The assistant runs in your browser, on your own AI key. The site pays for no model and has no AI proxy.
+The career page also offers that read to the job board's web address, and to no other. The job board does not use it yet.
+
+- Each assistant runs in your browser, on your own AI key. The site pays for no model and has no AI proxy.
 - Your messages and the page's data go to the AI provider you choose. Gemini is the default.
 
-Planned design for the recruiter site: its server calls no AI. It will build interview questions from fixed templates applied to the applicant's code, so the questions stay secret until they are asked.
+Planned design for the recruiter site's server, which does not exist yet: it calls no AI. It will build interview questions from fixed templates applied to the applicant's code, so the questions stay secret until they are asked.
 
 ## Run it yourself
 
@@ -58,16 +75,24 @@ npm install
 git clone https://github.com/cognizant-ai-labs/agentic-web vendor/agentic-web
 ```
 
-Serve the job board at http://localhost:8080/:
+Serve the job board at http://localhost:8080/, or the career page at http://localhost:8788/:
 
 ```sh
 node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs jobboard/public
+node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs recruiter/public --port 8788
 ```
 
-After changing `provn_job_board.hocon` (the description of the agent) or `agent-manifest.json` (the site's agent settings), rebuild. Add `--check` to validate without writing files:
+Run the tests for both sites. They need no AI key and call no model:
+
+```sh
+npm test
+```
+
+After changing a site's `.hocon` file (the description of the agent) or `agent-manifest.json` (the site's agent settings), rebuild. Add `--check` to validate without writing files:
 
 ```sh
 node vendor/agentic-web/skills/agentify-website/scripts/build_network.mjs jobboard/public/provn_job_board.hocon --manifest jobboard/public/agent-manifest.json
+node vendor/agentic-web/skills/agentify-website/scripts/build_network.mjs recruiter/public/provn_hiring_desk.hocon --manifest recruiter/public/agent-manifest.json
 ```
 
 ### Run the official checker
@@ -75,22 +100,27 @@ node vendor/agentic-web/skills/agentify-website/scripts/build_network.mjs jobboa
 The checker needs a Chromium-based browser. The path below is Brave's default location on Windows, so change it if yours is different.
 
 ```sh
-# local copy, with the server above running
+# local copy, with the job board server above running
 node vendor/agentic-web/conformance/check_site.mjs http://localhost:8080/ --local-site --chrome "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
 
 # live site
 node vendor/agentic-web/conformance/check_site.mjs https://provn-jobs.provn-apply.workers.dev/ --chrome "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
+
+# for the career page, use http://localhost:8788/ or https://provn-careers.provn-apply.workers.dev/
 ```
 
 The checker can also make one optional real-model request, using the `CONFORMANCE_GEMINI_API_KEY` environment variable. Never commit a key to the repository.
 
 ### Deploy
 
-The job board is a set of static files served by a Cloudflare Worker. To deploy your own copy, sign in to your Cloudflare account with Wrangler, then run:
+Each site is a set of static files served by its own Cloudflare Worker. To deploy your own copy, sign in to your Cloudflare account with Wrangler, then run:
 
 ```sh
 npx wrangler deploy -c jobboard/wrangler.jsonc
+npx wrangler deploy -c recruiter/wrangler.jsonc
 ```
+
+The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job board's address, so change it if yours differs.
 
 ## What is in the repository
 
@@ -103,13 +133,17 @@ npx wrangler deploy -c jobboard/wrangler.jsonc
 | `jobboard/public/site.js` | Starts the assistant |
 | `jobboard/public/provn_job_board.hocon` | Source of the agent's instructions and tools |
 | `jobboard/public/agent-manifest.json`, `links.json`, `_headers` | Agent settings, linking and HTTP headers |
-| `jobboard/public/runtime/` | Browser runtime copied unchanged from the upstream kit |
-| `provn_job_board.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/` (in `jobboard/public/`) | Created by the build. Do not edit by hand |
+| `recruiter/` | The career page, laid out like `jobboard/`, with its agent in `public/provn_hiring_desk.hocon` |
+| `recruiter/public/roles.js` | The roles and applicant requirements, used by the page and its actions |
+| `recruiter/public/bridge/bridge-actions.js` | The read offered to the job board. Written by hand |
+| `jobboard/tests/`, `recruiter/tests/` | Tests, run with `npm test` |
+| `jobboard/public/runtime/`, `recruiter/public/runtime/` | Browser runtime copied unchanged from the upstream kit |
+| `*.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` (in each `public/`) | Created by the build. Do not edit by hand |
 
 ## Credits and licence
 
 Provn is built with Cognizant AI Lab's [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) kit.
 
-The `runtime/` folder is copied unchanged from that kit. It is licensed under the **Apache License 2.0**; the full text is in [`jobboard/public/runtime/LICENSE.txt`](jobboard/public/runtime/LICENSE.txt). The kit's runtime is itself a modified copy of the [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) browser runtime, also Apache 2.0. The changes are listed in [`jobboard/public/runtime/README.md`](jobboard/public/runtime/README.md). If you redistribute it, keep the licence and those notices with it.
+The `runtime/` folder in each site is copied unchanged from that kit. It is licensed under the **Apache License 2.0**; the full text is in [`jobboard/public/runtime/LICENSE.txt`](jobboard/public/runtime/LICENSE.txt). The kit's runtime is itself a modified copy of the [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) browser runtime, also Apache 2.0. The changes are listed in [`jobboard/public/runtime/README.md`](jobboard/public/runtime/README.md). If you redistribute it, keep the licence and those notices with it.
 
 Provn's own code is also licensed under the **Apache License 2.0**; see [`LICENSE`](LICENSE).
