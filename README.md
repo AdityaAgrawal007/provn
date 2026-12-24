@@ -36,8 +36,6 @@ The idea: an AI agent helps you write a job application using only your own resu
 
 The jobs and the company are made up for this demo. Neither site can draft, send or accept applications.
 
-A keyboard focus fix to the job board is in this repository but is not yet deployed to the live site.
-
 ## Try the job board
 
 1. Open https://provn-jobs.provn-apply.workers.dev/.

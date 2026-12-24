@@ -16,7 +16,7 @@ Provn is an entry for the Cognizant Open Agentic Web Challenge ("Apply with Proo
 
 ## Status
 
-The job board (`jobboard/`) is live at https://provn-jobs.provn-apply.workers.dev/. The bare recruiter career site (`recruiter/`) is live at https://provn-careers.provn-apply.workers.dev/; it has no server code or database, takes no applications yet, and the job board does not call it yet. The job board's keyboard focus fix is pushed but not yet deployed.
+The job board (`jobboard/`) is live at https://provn-jobs.provn-apply.workers.dev/. The bare recruiter career site (`recruiter/`) is live at https://provn-careers.provn-apply.workers.dev/; it has no server code or database, takes no applications yet, and the job board does not call it yet.
 
 ## Layout
 
