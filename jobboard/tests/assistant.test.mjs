@@ -55,16 +55,60 @@ test("asks for a key only when the visitor has to supply one", async () => {
     const { status, first } = await start(fields);
     const label = JSON.stringify(fields);
     assert.match(status, needsKey ? /Add your own AI key/ : /Assistant connected/, label);
-    assert.equal(first, needsKey ? "runtime's first message" : "I can tell you about the open jobs and select one for you.", label);
+    assert.match(first, needsKey ? /^runtime's first message$/ : /draft from your resume box and ask Northwind Labs/, label);
   }
 });
 
-test("leaves the runtime's consent and action-confirm handlers in place", async () => {
-  const onConsent = async () => "decline";
+test("leaves the runtime's action-confirm handler in place", async () => {
   const onActionConfirm = async () => false;
-  const { engine } = await start({ onConsent, onActionConfirm });
-  assert.equal(engine.onConsent, onConsent);
+  const { engine } = await start({ onActionConfirm });
   assert.equal(engine.onActionConfirm, onActionConfirm);
+});
+
+// A stand-in for the runtime's consent card, asked and then answered by the test.
+async function consentCard() {
+  let answer;
+  let asked;
+  const { engine } = await start({ onConsent: (info) => { asked = info; return new Promise((resolve) => { answer = resolve; }); } });
+  const card = new StubElement("div");
+  const title = new StubElement("div");
+  title.textContent = "Contact Northwind Labs hiring desk on your behalf?";
+  card.provide(".ns-consent-title", [title]);
+  const input = new StubElement("input");
+  document.provide("#ns-msgs .ns-consent", [card]);
+  document.provide("#ns-input", [input]);
+  return { engine, card, title, input, answer: (value) => answer(value), asked: () => asked };
+}
+
+test("focuses the consent card while it waits, then the chat, and passes the answer on", async () => {
+  const page = await consentCard();
+  document.activeElement = document.body;
+  const info = { peerLabel: "Northwind Labs hiring desk", requestText: "What do applicants need?" };
+  const decision = page.engine.onConsent(info);
+  assert.equal(page.asked(), info);
+  assert.equal(page.card.getAttribute("role"), "group");
+  assert.equal(page.card.getAttribute("aria-label"), page.title.textContent);
+  assert.equal(page.title.focused, true);
+  page.answer("decline");
+  assert.equal(await decision, "decline");
+  assert.equal(page.input.focused, true);
+});
+
+test("leaves focus in the page's own boxes when a card appears", async () => {
+  const page = await consentCard();
+  const box = new StubElement("textarea");
+  box.closest = () => null;
+  document.activeElement = box;
+  try {
+    const decision = page.engine.onConsent({});
+    assert.equal(page.card.getAttribute("role"), "group");
+    assert.notEqual(page.title.focused, true);
+    page.answer("allow");
+    assert.equal(await decision, "allow");
+    assert.notEqual(page.input.focused, true);
+  } finally {
+    document.activeElement = null;
+  }
 });
 
 test("says so, and keeps the jobs usable, when the runtime cannot start", async (t) => {

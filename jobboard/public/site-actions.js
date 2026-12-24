@@ -21,4 +21,39 @@ export function registerActions(actions) {
     },
     execute: (args) => App.page.selectJob(args.id),
   });
+  actions.register({
+    name: "get_profile",
+    description: "Read the applicant's resume and projects from the resume box, with emails, phone numbers and links removed, plus each job's skills and the selected job. Call it before drafting. ok false means there is nothing to draft from.",
+    effect: "read",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    execute: () => App.desk.getProfile(),
+  });
+  actions.register({
+    name: "save_draft",
+    description: "Write a draft application into the page's draft box, only when the applicant asks. Code builds it from your claims and refuses a skill the resume does not mention, or a quote that is not in it. Returns what was saved, what was rejected with reasons, and the job's missing skills. Sends nothing.",
+    effect: "write",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["jobId", "claims"],
+      properties: {
+        jobId: { type: "string", enum: App.page.getState().jobs.map((job) => job.id) },
+        claims: {
+          type: "array",
+          minItems: 1,
+          maxItems: 12,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["skill", "evidence"],
+            properties: {
+              skill: { type: "string", minLength: 1, maxLength: 40, description: "One skill, such as Python." },
+              evidence: { type: "string", minLength: 1, maxLength: 400, description: "Words copied exactly from a line of resumeText that names this skill." },
+            },
+          },
+        },
+      },
+    },
+    execute: (args) => App.desk.saveDraft(args.jobId, args.claims),
+  });
 }

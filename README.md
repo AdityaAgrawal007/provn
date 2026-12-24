@@ -25,23 +25,42 @@ The idea: an AI agent helps you write a job application using only your own resu
 | Assistant that answers questions about those jobs and selects one for you, on your own AI key | Works |
 | Recruiter site (a separate website): a bare career page listing the same three roles and what you need to apply | Live |
 | Assistant on the career page that answers about those three roles, on your own AI key | Built; its tests use a scripted model, not a real one |
-| Job board calling the recruiter site | Not linked yet |
+| Job board asking the recruiter site about roles and requirements, after you allow it | Built; its tests use a scripted model, not a real one |
+| Resume and projects box and an editable draft box, saved only in your browser | Works |
+| Assistant drafting from your resume box, quoting your own lines | Built; its tests use a scripted model, not a real one |
 | Applying, or being interviewed, on the recruiter site | Not possible yet |
-| Drafting an application from your resume and projects | Planned |
-| Editing, approving and sending an application | Planned |
+| Approving and sending an application | Planned |
 | Code checks | Planned |
 | Timed interview questions about your code | Planned |
 | Recruiter view, where a human makes the decision | Planned |
 | Clearly labelled sample run for visitors without an AI key | Planned |
 
-The jobs and the company are made up for this demo. Neither site can draft, send or accept applications.
+The jobs and the company are made up for this demo. The job board can draft an application, but neither site can send or accept one.
 
 ## Try the job board
 
 1. Open https://provn-jobs.provn-apply.workers.dev/.
 2. You can read the jobs and press **Select this job** without any AI key.
 3. To use the assistant, add your own Gemini API key in the AI model settings on the page.
-4. Ask, for example, "Which jobs are open?" or "Select the backend job for me."
+4. Ask, for example, "Which jobs are open?", "How do I apply?" or "What does Northwind Labs say applicants need?"
+5. To try drafting, paste made-up or real resume text into **Your resume and projects**, then ask "Tailor my resume for the backend job."
+
+## Drafting from your resume
+
+- The resume box, your name and email, and the draft are saved in this browser only. **Clear resume and draft** removes them.
+- When you ask for a draft, the resume text goes to the AI provider you chose. Before that, code removes emails, phone numbers, links and the name and email you typed. This is best effort: it can miss some, and it does not remove addresses, employers or names of other people.
+- Your name and email fields are never given to an agent.
+- A second agent, `tailoring_writer`, picks a quote for each skill. Code refuses a skill your resume does not mention and a quote that is not in it, and builds the draft from your own whole lines. It checks words, not truth or meaning: a line such as "no React experience" still mentions React.
+- The draft stays on the page for you to edit. Nothing is sent.
+- If you paste a resume into the chat instead, it has already gone to the provider. The assistant is told to ask you to use the box.
+
+## Linked site
+
+The job board's assistant can ask the Northwind Labs hiring desk, `https://provn-careers.provn-apply.workers.dev/provn_hiring_desk`.
+
+- A consent card shows the partner's name, its address and the first 140 characters of the request before anything is fetched. **Always allow** skips the card for partners on that host until the page is reloaded.
+- The assistant is told to keep requests under 140 characters with no personal details or resume text. The runtime does not filter requests, so check the card.
+- The partner's network runs in your browser on your key, with one read: its roles and applicant requirements. A call costs more than the card's token estimate.
 
 ## Try the career page
 
@@ -65,9 +84,9 @@ The key and the project ID are saved in your browser and sent to Google, not to 
 
 ## Where the AI runs, and who pays
 
-An "agent" here is an AI model that can use a few actions the page offers. The job board's has two: read the job list, and select a job. Neither sends anything to an employer. The career page's has one: read the roles and what applicants need.
+An "agent" here is an AI model that can use a few actions the page offers. The job board's can read the job list, select a job, read your stripped resume text and write the draft box. None sends anything to an employer. The career page's has one: read the roles and what applicants need.
 
-The career page also offers that read to the job board's web address, and to no other. The job board does not use it yet.
+The career page also offers that read to the job board's web address, and to no other.
 
 - Each assistant runs in your browser, on your own AI key. The site pays for no model and has no AI proxy.
 - Your messages and the page's data go to the AI provider you choose. Gemini is the default.
@@ -139,6 +158,7 @@ The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job b
 | `jobboard/wrangler.jsonc` | Cloudflare Worker settings for the job board |
 | `jobboard/public/index.html`, `styles.css` | The page |
 | `jobboard/public/app.js` | The jobs and the page logic |
+| `jobboard/public/profile.js` | Removes contact details and checks a draft's claims |
 | `jobboard/public/site-actions.js` | The actions the agent may use |
 | `jobboard/public/site.js` | Starts the assistant |
 | `jobboard/public/agent-platform.js` | Sends an Agent Platform API key in the header Google reads |

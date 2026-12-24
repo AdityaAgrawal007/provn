@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://openrouter.ai https://api.openai.com https://api.otari.ai; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://openrouter.ai https://api.openai.com https://api.otari.ai https://provn-careers.provn-apply.workers.dev; frame-src 'self' https://provn-careers.provn-apply.workers.dev; object-src 'none'; base-uri 'self'">
   <title>Provn: apply with proof</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
@@ -24,9 +24,50 @@
   <div class="work">
     <div id="job-detail" class="detail"></div>
     <p id="selection-status" class="visually-hidden" role="status"></p>
+  <section id="application" class="mine" aria-labelledby="mine-heading">
+    <div class="row">
+      <div class="claim-side">
+        <h2 id="mine-heading">Your resume and projects</h2>
+        <label for="resume">Paste your resume and describe your projects</label>
+        <textarea id="resume" rows="10" maxlength="12000" autocomplete="off" spellcheck="false" aria-describedby="resume-note"></textarea>
+        <div class="pair">
+          <div>
+            <label for="applicant-name">Your name</label>
+            <input id="applicant-name" type="text" maxlength="100" autocomplete="off">
+          </div>
+          <div>
+            <label for="applicant-email">Your email</label>
+            <input id="applicant-email" type="email" maxlength="200" autocomplete="off">
+          </div>
+        </div>
+        <p class="caption">Your name and email are never given to the assistant.</p>
+        <button id="clear-profile" type="button" class="plain">Clear resume and draft</button>
+        <p id="profile-status" class="caption" role="status"></p>
+      </div>
+      <div class="note">
+        <h3>What leaves this browser</h3>
+        <p id="resume-note">Your resume and draft are saved only in this browser. When you ask the assistant to tailor it, the resume text goes to the AI provider you choose.</p>
+        <p>Before that, code removes emails, phone numbers, links, and the name and email you typed here. This is best effort: it can miss some, and it does not remove addresses. Delete anything you do not want sent.</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="claim-side">
+        <label for="draft">Your draft application</label>
+        <textarea id="draft" rows="10" autocomplete="off" aria-describedby="draft-status"></textarea>
+        <p id="draft-status" class="caption">Edit it as you like. Sending is coming: nothing is sent today.</p>
+        <button id="restore-draft" type="button" class="plain" hidden>Swap with the previous draft</button>
+      </div>
+      <div class="note">
+        <h3>How the draft is made</h3>
+        <p>The assistant picks lines from your resume, and code refuses a skill your resume does not mention or a line that is not in it.</p>
+        <div id="draft-notes" role="status"></div>
+      </div>
+    </div>
+  </section>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the application assistant</h2>
-    <p>It can tell you about these jobs and select one for you.</p>
+    <p>It can tell you about these jobs, select one, draft from your resume box, and ask Northwind Labs what applicants need.</p>
+    <p><a href="https://provn-careers.provn-apply.workers.dev/">Northwind Labs career page</a> (made-up company)</p>
     <p class="assistant-note">It runs in your browser on your own AI key. Your messages and this page's data go to the AI provider you choose below.</p>
     <p id="assistant-status" role="status">Connecting the assistant… If this message stays, you can still use the page directly.</p>
     <div id="agent-app">

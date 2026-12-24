@@ -62,8 +62,12 @@ test("the page may connect only to itself and the listed AI providers", async ()
   assert.deepEqual(directives["connect-src"], [
     "'self'", "https://generativelanguage.googleapis.com", "https://aiplatform.googleapis.com",
     "https://openrouter.ai",
-    "https://api.openai.com", "https://api.otari.ai",
+    "https://api.openai.com", "https://api.otari.ai", "https://provn-careers.provn-apply.workers.dev",
   ]);
+  assert.deepEqual(directives["frame-src"], ["'self'", "https://provn-careers.provn-apply.workers.dev"]);
+  for (const origin of (await readSiteJson("agent-manifest.json")).allowed_peers) {
+    assert.ok(directives["connect-src"].includes(origin) && directives["frame-src"].includes(origin), origin);
+  }
   const router = (await readSiteJson("agent-manifest.json")).llm_router;
   for (const url of [router.base_url, router.byok_router]) {
     assert.ok(directives["connect-src"].includes(new URL(url).origin), `The CSP blocks ${url}.`);
