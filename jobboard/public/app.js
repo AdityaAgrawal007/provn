@@ -25,12 +25,14 @@ class JobBoard {
   render() {
     if (typeof document === "undefined") return;
     const list = document.querySelector("#jobs");
-    list.replaceChildren(...JOBS.map((job) => this.card(job)));
+    // Build the cards once, then update them in place: replacing a focused button
+    // would drop keyboard focus.
+    if (!list.children.length) list.replaceChildren(...JOBS.map((job) => this.card(job)));
+    JOBS.forEach((job, index) => this.mark(list.children[index], job.id === this.selectedId));
   }
 
   card(job) {
     const item = document.createElement("li");
-    item.className = job.id === this.selectedId ? "job selected" : "job";
     const add = (tag, text) => {
       const element = document.createElement(tag);
       element.textContent = text;
@@ -41,11 +43,17 @@ class JobBoard {
     add("p", `${job.company} · ${job.location}`).className = "meta";
     add("p", job.summary);
     add("p", job.skills.join(" · ")).className = "skills";
-    const button = add("button", job.id === this.selectedId ? "Selected" : "Select this job");
+    const button = add("button", "");
     button.type = "button";
-    button.setAttribute("aria-pressed", String(job.id === this.selectedId));
     button.addEventListener("click", () => this.selectJob(job.id));
     return item;
+  }
+
+  mark(item, selected) {
+    item.className = selected ? "job selected" : "job";
+    const button = item.querySelector("button");
+    button.textContent = selected ? "Selected" : "Select this job";
+    button.setAttribute("aria-pressed", String(selected));
   }
 }
 
