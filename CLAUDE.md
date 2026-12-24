@@ -24,6 +24,7 @@ The job board (`jobboard/`) is live at https://provn-jobs.provn-apply.workers.de
 - `jobboard/public/`: the site.
   - `index.html`, `styles.css`: the page. Its Content-Security-Policy lists the hosts it may connect to.
   - `app.js` (jobs and page logic), `site-actions.js` (actions the agent may call), `site.js` (starts the runtime).
+  - `agent-platform.js`: moves a Google API key to `x-goog-api-key` for `aiplatform.googleapis.com`, which refuses it as a Bearer token. The same file is in `recruiter/public/`.
   - `provn_job_board.hocon`: source of the agent network.
   - `agent-manifest.json`, `links.json`, `_headers`: settings, linking and HTTP headers.
   - `runtime/`: browser runtime copied unchanged from upstream. **Never edit it.**

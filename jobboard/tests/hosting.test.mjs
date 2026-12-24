@@ -60,7 +60,8 @@ test("the page's CSP allows scripts from this site only", () => {
 
 test("the page may connect only to itself and the listed AI providers", async () => {
   assert.deepEqual(directives["connect-src"], [
-    "'self'", "https://generativelanguage.googleapis.com", "https://openrouter.ai",
+    "'self'", "https://generativelanguage.googleapis.com", "https://aiplatform.googleapis.com",
+    "https://openrouter.ai",
     "https://api.openai.com", "https://api.otari.ai",
   ]);
   const router = (await readSiteJson("agent-manifest.json")).llm_router;

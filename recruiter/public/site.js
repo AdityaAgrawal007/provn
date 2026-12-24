@@ -1,4 +1,8 @@
 // Starts the agent runtime inside the page. The page keeps working if this fails.
+import { useAgentPlatformKeys } from "./agent-platform.js";
+
+useAgentPlatformKeys();
+
 const GREETING = "I can tell you about the open roles and what you need to apply.";
 
 async function start() {

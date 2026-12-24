@@ -51,6 +51,18 @@ The jobs and the company are made up for this demo. Neither site can draft, send
 
 The site is static files only: no server code and no database.
 
+## Using a Google Cloud Agent Platform key
+
+The assistants use a Google AI Studio key by default. Either site also accepts an API key for Google Cloud's Agent Platform (formerly Vertex AI):
+
+1. Open **AI model settings** and paste the key first. The page fills in the AI Studio settings for it.
+2. Open **Advanced settings** and replace them:
+   - Model: `google/gemini-3.8-flash`
+   - Provider URL: `https://aiplatform.googleapis.com/v1/projects/<PROJECT_ID>/locations/global/endpoints/openapi`, with your own Google Cloud project ID in place of `<PROJECT_ID>`.
+3. Select **Save and start**.
+
+The key and the project ID are saved in your browser and sent to Google, not to this site. Such a key acts as the service account it is bound to, so give that account no more access than it needs. The page allows only the `aiplatform.googleapis.com` address, not regional ones.
+
 ## Where the AI runs, and who pays
 
 An "agent" here is an AI model that can use a few actions the page offers. The job board's has two: read the job list, and select a job. Neither sends anything to an employer. The career page's has one: read the roles and what applicants need.
@@ -129,6 +141,7 @@ The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job b
 | `jobboard/public/app.js` | The jobs and the page logic |
 | `jobboard/public/site-actions.js` | The actions the agent may use |
 | `jobboard/public/site.js` | Starts the assistant |
+| `jobboard/public/agent-platform.js` | Sends an Agent Platform API key in the header Google reads |
 | `jobboard/public/provn_job_board.hocon` | Source of the agent's instructions and tools |
 | `jobboard/public/agent-manifest.json`, `links.json`, `_headers` | Agent settings, linking and HTTP headers |
 | `recruiter/` | The career page, laid out like `jobboard/`, with its agent in `public/provn_hiring_desk.hocon` |
