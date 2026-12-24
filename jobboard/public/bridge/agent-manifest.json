@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "provn_job_board"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

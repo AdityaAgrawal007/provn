@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "provn_job_board",
+      "front_man": "application_assistant",
+      "aliases": [
+        "provn_job_board",
+        "application_assistant"
+      ],
+      "url": "provn_job_board"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
