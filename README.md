@@ -10,7 +10,7 @@ The idea: an AI agent helps you write a job application using only your own resu
 
 ## How it works
 
-1. An agent tailors your resume into a draft, using only your own lines. It does not invent anything.
+1. An agent tailors your resume into a draft for one job, naming its skills and your most relevant project, using only your own lines. It does not invent anything.
 2. You edit the draft. Nothing is sent or submitted unless you press the button for it.
 3. A separate recruiter site checks your code and asks timed questions about it.
 4. A human decides. No AI scores or rejects you.
@@ -39,7 +39,7 @@ The jobs and both companies are made up for this demo.
 ## Apply with Quick apply (Bluepeak Systems)
 
 1. On the job board, save your name, email and links, and paste your resume.
-2. Choose **Junior Web Developer**. The form under **Quick apply** is already filled, with your draft (or your resume) in its required resume text box.
+2. Choose **Junior Product Engineer**. The form under **Quick apply** is already filled, with your draft (or your resume) in its required resume text box.
 3. Press **Review application**, then **Submit application**. This is a demo: nothing is sent anywhere, and the record stays in your browser.
 
 No code check or interview belongs to this job.
@@ -80,7 +80,7 @@ Name, email, resume text, repository and demo links, check results, the intervie
 - Your saved details, resume box and draft are kept in this browser only. **Clear saved details, resume and draft** removes them.
 - When you ask for a draft, the resume text goes to the AI provider you chose. Before that, code removes emails, phone numbers, links and the name and email you typed. This is best effort: it can miss some, and it does not remove addresses, employers or names of other people.
 - Your name, email and link fields are never given to an agent.
-- A second agent, `tailoring_writer`, picks a quote for each skill. Code refuses a skill your resume does not mention and a quote that is not in it, and builds the draft from your own whole lines. It checks words, not truth or meaning: a line such as "no React experience" still mentions React.
+- A second agent, `tailoring_writer`, picks the project closest to the job's summary and a quote for each of the job's skills. Code refuses a skill the job does not ask for or your resume does not mention, and a project title or quote that is not in it, and builds the draft from your own whole lines. A quote from a bare skill list gives way to a line about your work. It checks words, not truth or meaning: a line such as "no React experience" still mentions React.
 - The draft stays on the page for you to edit or copy. Nothing is sent from it.
 - If you paste a resume into the chat instead, it has already gone to the provider. The assistant is told to ask you to use the box.
 

@@ -17,7 +17,7 @@ const selected = () => cards().filter((card) => card.pressed === "true").map((ca
 test("lists the four jobs with ids and skills, none selected", () => {
   const state = App.page.getState();
   assert.equal(state.selectedJobId, null);
-  assert.deepEqual(state.jobs.map((job) => job.id), ["frontend", "backend", "fullstack", "webdev"]);
+  assert.deepEqual(state.jobs.map((job) => job.id), ["frontend", "backend", "fullstack", "product"]);
   for (const job of state.jobs) {
     for (const key of ["title", "company", "location", "summary"]) assert.ok(job[key], `${job.id}.${key} is empty`);
     assert.ok(job.skills.length > 0, `${job.id} has no skills`);

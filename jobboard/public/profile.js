@@ -62,11 +62,59 @@ export function mentions(text, skill) {
 
 const tidy = (line) => line.replace(/^\s*(?:[-*\u2022\u25aa\u25cf\u2013]|\d+[.)])\s+/, "").replace(/\s+/g, " ").trim();
 
+const BULLET = /^\s*(?:[-*\u2022\u25aa\u25cf\u2013]|\d+[.)])\s+/;
+const HEADING = /^(?:(?:technical|key|personal|work|side)\s+)?(skills?|projects?|experience|education|summary|certifications?|achievements)\s*:?$/i;
+const SKILLS_LABEL = /^[a-z ]{0,20}\bskills?\s*:/i;
+
+// A line that only lists skills, such as "Skills: Python, SQL" or "React, CSS". It says
+// less about the applicant than a line about their work.
+export function isList(line) {
+  const text = tidy(line);
+  if (SKILLS_LABEL.test(text)) return true;
+  const items = text.replace(/^[^:]{1,30}:\s*/, "").split(/[,;|\u2022\u00b7]/).map((item) => item.trim()).filter(Boolean);
+  return items.length > 1 && items.every((item) => item.split(" ").length <= 3);
+}
+
+// The bullet lines that follow a project's title line.
+function linesUnder(lines, title) {
+  const under = new Set();
+  for (let index = title + 1; title >= 0 && index < lines.length && BULLET.test(lines[index]); index += 1) under.add(index);
+  return under;
+}
+
+// The project's title line, found the same way as a skill's evidence: the line must start
+// with the quote word for word, and the applicant's own whole line is returned.
+export function checkProject(resume, quote, hidden = {}) {
+  const original = String(resume).split(/\r?\n/);
+  const shown = stripPersonal(original.join("\n"), hidden).split("\n");
+  const wanted = tidy(String(quote)).toLowerCase();
+  if (!wanted) return { title: null, line: -1, reason: "" };
+  const refuse = (reason) => ({ title: null, line: -1, reason });
+  const found = shown.map((line, index) => (tidy(line).toLowerCase().startsWith(wanted) ? index : -1))
+    .filter((index) => index >= 0);
+  if (!found.length) return refuse("Project: that title is not in your resume word for word.");
+  // Whether a line can be a title: not a heading, part of the skills list or a line under a title.
+  const isTitle = (index) => {
+    const text = tidy(shown[index]);
+    if (HEADING.test(text) || SKILLS_LABEL.test(text)) return false;
+    const above = shown.slice(0, index).reverse();
+    const heading = above.map((line) => HEADING.exec(tidy(line))).find(Boolean);
+    if (heading && /^skill/i.test(heading[1])) return false;
+    if (!BULLET.test(shown[index])) return true;
+    const parent = above.find((line) => line.trim() && !BULLET.test(line));
+    return !parent || HEADING.test(tidy(parent));
+  };
+  const line = found.find(isTitle);
+  if (line === undefined) return refuse("Project: quote the project's title line, not a heading, a skill list or a line under a title.");
+  return { title: tidy(original[line]), line, reason: "" };
+}
+
 // Checks each claim {skill, evidence} against the resume. A claim passes when the resume
 // names the skill and the evidence is quoted word for word from lines that name it. An
 // accepted claim carries the applicant's own whole lines, so a quote cut short cannot
-// change their meaning.
-export function checkClaims(resume, claims, hidden = {}) {
+// change their meaning. A quote from a bare skill list gives way to a bullet line that
+// names the skill, first one under the chosen project (projectLine).
+export function checkClaims(resume, claims, hidden = {}, projectLine = -1) {
   const original = String(resume).split(/\r?\n/);
   // What the agent was shown, line for line.
   const shown = stripPersonal(original.join("\n"), hidden).split("\n");
@@ -78,6 +126,13 @@ export function checkClaims(resume, claims, hidden = {}) {
   });
   const accepted = [];
   const rejected = [];
+  const under = linesUnder(shown, projectLine);
+  const workLine = (skill) => {
+    const lines = shown.map((line, index) => (BULLET.test(line) && !isList(line) && mentions(line, skill) ? index : -1))
+      .filter((index) => index >= 0);
+    const best = lines.find((index) => under.has(index)) ?? lines[0];
+    return best === undefined ? null : tidy(original[best]);
+  };
   for (const { skill, evidence } of claims) {
     const refuse = (reason) => rejected.push({ skill, reason });
     if (!mentions(shown.join("\n"), skill)) {
@@ -93,6 +148,7 @@ export function checkClaims(resume, claims, hidden = {}) {
         .filter((index) => index >= 0);
       if (mentions(lines.map((index) => shown[index]).join(" "), skill)) {
         passage = lines.map((index) => tidy(original[index])).filter(Boolean).join(" ");
+        if (lines.every((index) => isList(shown[index]))) passage = workLine(skill) ?? passage;
       }
     }
     if (passage) accepted.push({ skill, passage });

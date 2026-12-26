@@ -1,0 +1,18 @@
+Alex Demo
+alex.demo@example.com
+
+Skills
+TypeScript, React, CSS, Python, FastAPI, SQL
+
+Projects
+TailorCV: a resume builder that matches skills and projects to a job description
+- Built the matching screens in React and TypeScript.
+- Styled the resume editor with CSS.
+
+Aesculapius: an insurance claim auditor that finds denial risks before submission
+- Built the claim review API in Python with FastAPI.
+- Returns every flag with a citation to the policy it came from.
+
+HR and IT helpdesk agent: answers policy questions with sources
+- Wrote the SQL schema and employee lookups on PostgreSQL.
+- Built the agent in Python with LangGraph.

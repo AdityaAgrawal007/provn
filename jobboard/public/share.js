@@ -14,7 +14,7 @@ export const northwindOrigin = (location = globalThis.location) =>
 const LABELS = { name: "Name", email: "Email", repoUrl: "GitHub repository", demoUrl: "Demo address", resume: "Resume text" };
 
 // What would be shared, from this site's own storage. The resume text is the draft when
-// there is one, else the resume box.
+// there is one, else the resume box. A draft written for Bluepeak is not for Northwind.
 export function savedDetails(storage) {
   let saved = {};
   try {
@@ -23,13 +23,14 @@ export function savedDetails(storage) {
     // Nothing saved, or storage is refused.
   }
   const text = (key) => (typeof saved[key] === "string" ? saved[key].trim() : "");
+  const draft = /^Application for .*Bluepeak Systems/.test(text("draft")) ? "" : text("draft");
   const fields = {
     name: text("applicant-name"), email: text("applicant-email"), repoUrl: text("applicant-repo"),
-    demoUrl: text("applicant-demo"), resume: text("draft") || text("resume"),
+    demoUrl: text("applicant-demo"), resume: draft || text("resume"),
   };
   return {
     fields: Object.fromEntries(Object.entries(fields).filter(([, value]) => value)),
-    resumeFrom: text("draft") ? "your draft" : "your resume box",
+    resumeFrom: draft ? "your draft" : "your resume box",
   };
 }
 

@@ -1,5 +1,5 @@
 // The job board page. The buttons and the assistant both use App.page and App.desk.
-import { checkClaims, mentions, stripPersonal } from "./profile.js";
+import { checkClaims, checkProject, mentions, stripPersonal } from "./profile.js";
 import { QuickApply, element } from "./quick.js";
 import { STORE_KEY, northwindOrigin } from "./share.js";
 
@@ -8,7 +8,7 @@ const CAREER_PAGE = { name: "Northwind Labs career page", url: "https://provn-ca
 const HOW_TO_APPLY = {
   steps: [
     "Under 'Your saved details', save your name, email and links, and paste your resume and projects. They are saved only in this browser.",
-    "Ask the assistant to tailor your resume for one job. Lines quoted from your resume appear in the draft box. Edit it yourself.",
+    "Ask the assistant to tailor your resume for one job. The draft box gets that job's skills, your most relevant project and lines quoted from your resume. Edit it yourself.",
     "Bluepeak Systems (Quick apply): choose the job, check the form already filled under 'Quick apply', press 'Review application', then 'Submit application'. It is a demo: nothing is sent anywhere.",
     "Northwind Labs roles: press 'Apply on Northwind's site'. There you fill its form again, by hand or with 'Fill from Provn', get a one-time code, check your repository, send, and take a timed interview.",
   ],
@@ -24,8 +24,9 @@ const JOBS = [
     summary: "Build the APIs that track shipments.", skills: ["Python", "FastAPI", "SQL"] },
   { id: "fullstack", title: "Full-stack Intern", company: NORTHWIND, location: "Remote, India",
     summary: "Ship small features from database to screen.", skills: ["TypeScript", "Node.js", "SQL"] },
-  { id: "webdev", title: "Junior Web Developer", company: "Bluepeak Systems (made up)", location: "Bengaluru",
-    summary: "Keep a booking website quick and tidy.", skills: ["HTML", "JavaScript", "CSS"], quickApply: true },
+  { id: "product", title: "Junior Product Engineer", company: "Bluepeak Systems (made up)", location: "Bengaluru",
+    summary: "Build a tool that matches resumes to job descriptions and produces a tailored resume.",
+    skills: ["TypeScript", "React", "CSS"], quickApply: true },
 ];
 
 const applyWay = (job) => (job.quickApply ? "Quick apply" : "Apply on Northwind's site");
@@ -203,6 +204,10 @@ class JobBoard {
   }
 }
 
+// The draft's own labels for what it picked.
+const SKILLS_LINE = "Skills for this job: ";
+const PROJECT_LINE = "Most relevant project:";
+
 const field = (id) => document.querySelector(`#${id}`);
 const SAVED_FIELDS = ["resume", "applicant-name", "applicant-email", "applicant-repo", "applicant-demo", "draft"];
 
@@ -237,21 +242,32 @@ class ApplicationDesk {
     return {
       ok: true,
       selectedJobId: this.page.selectedId,
-      jobs: JOBS.map(({ id, title, skills }) => ({ id, title, skills: [...skills] })),
+      jobs: JOBS.map(({ id, title, summary, skills }) => ({ id, title, summary, skills: [...skills] })),
       resumeText: stripPersonal(resume, this.hidden()),
       note: "Emails, phone numbers and links were removed as far as possible.",
     };
   }
 
-  saveDraft(jobId, claims) {
+  saveDraft(jobId, claims, project = "") {
     const job = JOBS.find((item) => item.id === jobId);
     if (!job) return { ok: false, reason: "There is no job with that id." };
     const resume = field("resume").value;
     if (!resume.trim()) return this.getProfile();
-    const { accepted, rejected } = checkClaims(resume, claims, this.hidden());
+    const picked = checkProject(resume, project, this.hidden());
+    // Only this job's skills are highlighted, spelled as the job spells them.
+    const wanted = [];
+    const others = [];
+    for (const claim of claims) {
+      const skill = job.skills.find((item) => item.toLowerCase() === claim.skill.trim().toLowerCase());
+      if (skill) wanted.push({ ...claim, skill });
+      else others.push({ skill: claim.skill, reason: `${claim.skill} is not one of this job's skills, so it is left out.` });
+    }
+    const checked = checkClaims(resume, wanted, this.hidden(), picked.line);
+    const { accepted } = checked;
+    const rejected = [...checked.rejected, ...others, ...(picked.reason ? [{ skill: "project", reason: picked.reason }] : [])];
     const shown = stripPersonal(resume, this.hidden());
     const missingSkills = job.skills.filter((skill) => !mentions(shown, skill));
-    this.showNotes(job, missingSkills, rejected);
+    this.showNotes(job, missingSkills, rejected, picked.title);
     if (!accepted.length) {
       const reasons = rejected.map((item) => item.reason).join(" ") || "There were no claims to save.";
       return { ok: false, reason: `The draft box was not changed. ${reasons}`, rejected, missingSkills };
@@ -264,6 +280,9 @@ class ApplicationDesk {
     draft.value = [
       `Application for ${job.title}, ${job.company}`,
       "",
+      `${SKILLS_LINE}${job.skills.filter((skill) => accepted.some((item) => item.skill === skill)).join(", ")}`,
+      "",
+      ...(picked.title ? [PROJECT_LINE, picked.title, ""] : []),
       "From my resume and projects:",
       ...[...passages].map(([passage, skills]) => `- ${skills.join(", ")}: ${passage}`),
     ].join("\n");
@@ -274,6 +293,7 @@ class ApplicationDesk {
       ok: true,
       jobId: job.id,
       savedSkills: accepted.map((item) => item.skill),
+      project: picked.title,
       rejected,
       missingSkills,
       message: "Saved to the draft box on this page for the applicant to edit. Nothing was sent.",
@@ -281,13 +301,30 @@ class ApplicationDesk {
   }
 
   // Written by code, so the applicant sees every gap even if the assistant leaves it out.
-  showNotes(job, missingSkills, rejected) {
+  showNotes(job, missingSkills, rejected, project) {
     const missing = missingSkills.map((skill) => `Your resume does not mention ${skill}.`);
     const other = rejected.map((item) => item.reason).filter((reason) => !missing.includes(reason));
-    const lines = [...new Set([...missing, ...other])];
+    const lines = [...new Set([...missing, ...other, ...(project ? [] : ["No project from your resume is named."])])];
     field("draft-notes").replaceChildren(...(lines.length
       ? [element("p", `Left out of the draft for ${job.title}:`), ...lines.map((line) => element("p", line))]
       : [element("p", `Your resume mentions every skill listed for ${job.title}. That is not a check of your code.`)]));
+  }
+
+  // What the draft in the box picked for its job: the skills and the project, shown marked
+  // above the box. Read from the draft, so it survives a reload and a swap.
+  showPicks() {
+    const lines = field("draft").value.split("\n");
+    const skillsLine = lines.find((line) => line.startsWith(SKILLS_LINE));
+    const at = lines.indexOf(PROJECT_LINE);
+    const picks = [];
+    if (lines[0].startsWith("Application for ") && skillsLine) {
+      const skills = element("p", "Skills highlighted: ");
+      skills.append(...skillsLine.slice(SKILLS_LINE.length).split(", ").map((skill) => element("mark", skill)));
+      const project = element("p", "Project mentioned: ");
+      project.append(at >= 0 && lines[at + 1] ? element("mark", lines[at + 1]) : element("span", "none"));
+      picks.push(element("h3", `Picked for ${lines[0].slice("Application for ".length)}`), skills, project);
+    }
+    field("draft-picks").replaceChildren(...picks);
   }
 
   async copy() {
@@ -312,6 +349,7 @@ class ApplicationDesk {
   }
 
   save() {
+    this.showPicks();
     const values = Object.fromEntries(SAVED_FIELDS
       .map((id) => [id, field(id).value]));
     let saved = true;
@@ -331,6 +369,7 @@ class ApplicationDesk {
     this.previous = "";
     field("restore-draft").hidden = true;
     field("draft-notes").replaceChildren();
+    this.showPicks();
     try {
       storage().removeItem(STORE_KEY);
       field("profile-status").textContent = "Cleared from this browser.";
@@ -350,6 +389,7 @@ class ApplicationDesk {
       if (typeof values[id] === "string") field(id).value = values[id];
       field(id).addEventListener("input", () => this.save());
     }
+    this.showPicks();
     field("restore-draft").addEventListener("click", () => this.restore());
     field("copy-draft").addEventListener("click", () => this.copy());
     field("clear-profile").addEventListener("click", () => {

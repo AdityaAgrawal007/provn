@@ -30,14 +30,19 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "save_draft",
-    description: "Write a draft application into the page's draft box, only when the applicant asks. Code builds it from your claims and refuses a skill the resume does not mention, or a quote that is not in it. Returns what was saved, what was rejected with reasons, and the job's missing skills. Sends nothing: only the applicant can send, with a button on the page.",
+    description: "Write a draft application into the page's draft box, only when the applicant asks. Code builds it from your claims and project title, and refuses a skill the job does not ask for or the resume does not mention, or a quote that is not in the resume. Returns what was saved, what was rejected with reasons, and the job's missing skills. Sends nothing: only the applicant can send, with a button on the page.",
     effect: "write",
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      required: ["jobId", "claims"],
+      required: ["jobId", "claims", "project"],
       properties: {
         jobId: { type: "string", enum: App.page.getState().jobs.map((job) => job.id) },
+        project: {
+          type: "string",
+          maxLength: 200,
+          description: "The title line of the most relevant project, copied exactly from resumeText. Empty only if resumeText has no project.",
+        },
         claims: {
           type: "array",
           minItems: 1,
@@ -54,6 +59,6 @@ export function registerActions(actions) {
         },
       },
     },
-    execute: (args) => App.desk.saveDraft(args.jobId, args.claims),
+    execute: (args) => App.desk.saveDraft(args.jobId, args.claims, args.project),
   });
 }

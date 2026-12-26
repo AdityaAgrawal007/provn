@@ -45,24 +45,36 @@ In `docs/screenshots/`, taken from the live sites with sample data only. **They 
 | `10-review-answers.png` | Answers with their timing |
 | `11-human-decision.png` | A person decides |
 
-## Video script (about 1 minute 45 seconds)
+## Video script (about 1 minute 50 seconds)
 
-You speak; the screen shows the real sites. Practise once with a timer. Before recording, run through the sample once, then start fresh.
+You speak; the screen shows the real sites.
+
+**The demo applicant** is in `docs/demo-resume.txt` (made up): 6 skills, 3 projects. Bluepeak asks for TypeScript, React and CSS, and its work is like TailorCV. Northwind's Backend role asks for Python, FastAPI and SQL, and the closest project is Aesculapius.
+
+**Before recording:**
+
+1. Paste `docs/demo-resume.txt` into the resume box and save the name Alex Demo and the email. For the repository use https://github.com/AdityaAgrawal007/project_Aesculapius.
+2. Set up the assistant with your AI key, out of frame. Ask it once for each job and read the draft: a real model may pick differently from the tests.
+3. On Northwind, get the one-time code, commit it as `provn-verify.txt` in the top folder of that repository, and try **Check my evidence**. SQL shows **Not checked** for this repository; that is expected.
+4. Practise once with a timer, then start fresh.
 
 | Time | On screen | You say |
 | --- | --- | --- |
 | 0:00 | Northwind's empty application form | "You found a job on a portal. It sent you to the company's site. Now type everything again." |
-| 0:12 | Job board, the Bluepeak job, the filled Quick apply form | "Where the portal holds your details, you read and submit. Here that is a demo company, and nothing is sent." |
-| 0:24 | Back on Northwind, press Fill from Provn, the list, press Share | "For the other kind, Provn can fill the form. I see exactly what is shared, and it never passes through an AI." |
-| 0:42 | Sample run, turn on "Try to cheat", send | "Northwind checks the code itself. So let me cheat." |
-| 0:54 | "See what the recruiter sees": the dark block at the top | "It ran the checks again, did not take my word, and put the difference first." |
-| 1:06 | Interview rules, press Start, type an answer | "Then timed questions about my own functions, from fixed templates." |
-| 1:24 | Review page, choose Shortlist, Save | "A person reads it all and decides. No score, and no AI decides." |
-| 1:36 | Sent applications, press Delete | "I can delete it at any time. Provn: apply with proof." |
+| 0:10 | Job board, the Bluepeak job, ask "Tailor my resume for this job", the marked picks | "One resume, six skills, three projects. For this job it marks TypeScript, React and CSS, and names TailorCV, in my own words." |
+| 0:28 | The filled Quick apply form | "Where the portal holds your details, you read and submit. This is a demo company, and nothing is sent." |
+| 0:36 | Ask "Tailor my resume for the Northwind backend job", the marked picks | "Same resume, other job: Python, FastAPI, SQL, and Aesculapius." |
+| 0:48 | Northwind's Backend form, Fill from Provn, the list, press Share | "For the other kind, Provn fills the form. I see exactly what is shared, and it never passes through an AI." |
+| 1:00 | Check my evidence, the results | "Northwind checks the code itself. SQL says not checked, and it says so instead of guessing." |
+| 1:14 | Send, interview rules, press Start, type an answer | "Then timed questions about my own functions, from fixed templates." |
+| 1:28 | Review page, choose Shortlist, Save | "A person reads it all and decides. No score, and no AI decides." |
+| 1:40 | Sent applications, press Delete | "I can delete it at any time. Provn: apply with proof." |
+
+If GitHub's rate limit stops the check, use **Try the sample run** with **Try to cheat** for 1:00 to 1:40, and say it is the sample.
 
 Recording notes:
 
 - Record only the page, not the browser's address bar, tabs or bookmarks. No music.
 - Keep the assistant's **AI model settings** closed and out of frame: it names other companies.
-- The sample repository address on screen contains a code host's domain name. Scroll past it quickly or crop it, if the rules on third-party marks are read strictly.
-- Say only what you see. Do not say the assistant was tested with a real model unless you have done it.
+- The repository address on screen contains a code host's domain name. Scroll past it quickly or crop it, if the rules on third-party marks are read strictly.
+- Say only what you see. The tailoring part needs a real model run: do not record it as done if it was not.

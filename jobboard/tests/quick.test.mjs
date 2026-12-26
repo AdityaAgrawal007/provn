@@ -18,7 +18,7 @@ test("the form is shown only for the quick apply job, filled from the saved deta
   type("resume", "- Built pages in HTML and CSS");
   App.page.selectJob("backend");
   assert.equal(box("quick").hidden, true);
-  App.page.selectJob("webdev");
+  App.page.selectJob("product");
   assert.equal(box("quick").hidden, false);
   assert.equal(box("quick-name").value, "Asha Rao");
   assert.equal(box("quick-email").value, "asha@example.com");
@@ -29,8 +29,8 @@ test("the form is shown only for the quick apply job, filled from the saved deta
 test("a draft for this job is used, and a draft for another job is not", () => {
   type("draft", "Application for Backend Developer, Northwind Labs (made up)\n- Python");
   assert.equal(box("quick-resume").value, "- Built pages in HTML and CSS");
-  type("draft", "Application for Junior Web Developer, Bluepeak Systems (made up)\n- HTML");
-  assert.match(box("quick-resume").value, /Junior Web Developer/);
+  type("draft", "Application for Junior Product Engineer, Bluepeak Systems (made up)\n- CSS");
+  assert.match(box("quick-resume").value, /Junior Product Engineer/);
 });
 
 test("the resume text is required", () => {
@@ -59,8 +59,8 @@ test("agents know the job and how to apply, but no action submits or gives conta
   assert.deepEqual(definitions.map((item) => item.name), ["get_job_board", "select_job", "get_profile", "save_draft"]);
   const results = [];
   for (const { name, execute } of definitions) {
-    results.push(await execute(name === "select_job" ? { id: "webdev" }
-      : { jobId: "webdev", claims: [{ skill: "HTML", evidence: "Built pages in HTML and CSS" }] }));
+    results.push(await execute(name === "select_job" ? { id: "product" }
+      : { jobId: "product", project: "", claims: [{ skill: "CSS", evidence: "Built pages in HTML and CSS" }] }));
   }
   const said = JSON.stringify(results);
   assert.match(said, /Quick apply/);

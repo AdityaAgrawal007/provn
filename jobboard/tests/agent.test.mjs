@@ -205,7 +205,7 @@ test("the front agent delegates drafting, and the writer never sees name, email 
   const model = new ScriptedModel([
     { tool: "tailoring_writer", arguments: { request: "Tailor for the backend job." } },
     { tool: "website_get_profile" },
-    { tool: "website_save_draft", arguments: { jobId: "backend", claims: [
+    { tool: "website_save_draft", arguments: { jobId: "backend", project: "", claims: [
       { skill: "Python", evidence: "Built a tracking API in Python" },
       { skill: "FastAPI", evidence: "FastAPI" },
     ] } },
