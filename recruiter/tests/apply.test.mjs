@@ -68,7 +68,7 @@ test("gets a one-time code and says where to put it", async () => {
 test("the check shows the server's results", async () => {
   await flow.check();
   assert.deepEqual(posts("/api/precheck")[0].body,
-    { jobId: "backend", repoUrl: REPO, codeId: "code-1", claimedSkills: ["Python", "FastAPI", "SQL"] });
+    { jobId: "backend", repoUrl: REPO, claimedSkills: ["Python", "FastAPI", "SQL"] });
   const text = results();
   assert.match(text, /Passed: The code uses Python/);
   assert.match(text, /Failed: The code uses FastAPI\. No FastAPI route was found\./);

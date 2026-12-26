@@ -159,7 +159,7 @@ export function resultList(results) {
   const list = element("ul", "", "checks");
   const lines = [
     ["The repository exists and is public", results.repo],
-    ["The one-time code is in it", results.ownership],
+    ...(OWNERSHIP_CHECK ? [["The one-time code is in it", results.ownership]] : []),
     ...results.skills.map((item) => [`The code uses ${item.skill}`, item]),
     ["The demo answers", results.demo],
   ];
@@ -353,7 +353,7 @@ export class ApplicationFlow {
     return {
       jobId: this.job().id,
       repoUrl: repoAddress(field("repo-url").value),
-      codeId: this.liveCode()?.codeId,
+      codeId: OWNERSHIP_CHECK ? this.liveCode()?.codeId : undefined,
       ...(demoUrl ? { demoUrl } : {}),
       claimedSkills: this.claimed(),
     };
