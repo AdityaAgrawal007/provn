@@ -19,12 +19,15 @@ const REQUIREMENTS = {
 
 const COMPANY = "Northwind Labs is a made-up company, created for this demo.";
 
-const STATUS = "This site does not accept applications or run interviews yet.";
+// Applications are sent from the job board; this site checks the code and runs the interview.
+const APPLY_URL = "https://provn-jobs.provn-apply.workers.dev/";
+const STATUS = "Apply from the Provn job board. This site checks your code and asks you about it, and a person decides.";
 
 export function getRoleRequirements() {
   return structuredClone({
     company: COMPANY,
     status: STATUS,
+    applyUrl: APPLY_URL,
     roles: ROLES,
     requirements: REQUIREMENTS,
     pageUrl: new URL("./", import.meta.url).href,

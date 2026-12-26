@@ -19,21 +19,21 @@ test("shows one card per role with its location, summary and skills", () => {
   });
 });
 
-test("says how each role's skills will be checked, and that the checks are coming", () => {
+test("says how each role's skills are checked", () => {
   document.getElementById("roles").children.forEach((card, i) => {
     const [heading, list] = card.children[4].children;
-    assert.match(heading.textContent, /coming/);
+    assert.equal(heading.textContent, "How each skill is checked");
     const rows = list.children.map((row) => row.children.map((child) => child.textContent));
     assert.deepEqual(rows.map((row) => row[0]), data.roles[i].skills);
     for (const [skill, how, ...rest] of rows) {
       assert.deepEqual(rest, [], skill);
-      assert.match(how, /^Will look for \S/, skill);
+      assert.match(how, /^Looks for \S/, skill);
       assert.doesNotMatch(how, /undefined/, skill);
     }
   });
 });
 
-test("shows what applicants need, who decides and that applying is not possible yet", () => {
+test("shows what applicants need, who decides and where to apply", () => {
   assert.equal(document.getElementById("company-note").textContent, `${data.company} ${data.status}`);
   assert.deepEqual(texts("needs"),
     [...data.requirements.required, ...data.requirements.optional.map((text) => `Optional: ${text}`)]);
@@ -41,6 +41,9 @@ test("shows what applicants need, who decides and that applying is not possible 
   assert.equal(document.getElementById("decision").textContent, data.requirements.decision);
 });
 
-test("has no form to apply with", async () => {
-  assert.doesNotMatch(await readSite("index.html"), /<(form|input|textarea)\b/);
+test("has no form to apply with, links to the job board and says what is kept", async () => {
+  const page = await readSite("index.html");
+  assert.doesNotMatch(page, /<(form|input|textarea)\b/);
+  assert.ok(page.includes(`href="${data.applyUrl}"`));
+  assert.match(page, /for 30 days\. Your delete link/);
 });

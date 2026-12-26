@@ -29,7 +29,8 @@ test("the roles match the job board's jobs", () => {
 test("the data says the company is made up and what the site cannot do", () => {
   const data = getRoleRequirements();
   assert.match(data.company, /made-up company/);
-  assert.equal(data.status, "This site does not accept applications or run interviews yet.");
+  assert.equal(data.status, "Apply from the Provn job board. This site checks your code and asks you about it, and a person decides.");
+  assert.equal(data.applyUrl, "https://provn-jobs.provn-apply.workers.dev/");
   assert.match(data.requirements.decision, /A human always makes the decision/);
   assert.ok(data.requirements.required.length > 0);
   assert.equal(data.pageUrl, new URL("../public/", import.meta.url).href);

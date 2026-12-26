@@ -142,10 +142,10 @@ test("what is typed is kept in this browser until cleared", () => {
   assert.equal(localStorage.getItem("provn-application-v1"), null);
 });
 
-test("the page says where the resume goes and that nothing is sent", async () => {
+test("the page says where the resume goes and when anything is sent", async () => {
   const page = await readSite("index.html");
   assert.match(page, /resume text goes to the AI provider you choose/);
   assert.match(page, /best effort/);
-  assert.match(page, /nothing is sent today/);
+  assert.match(page, /Nothing is sent until you press Send application/);
   assert.ok(page.includes(`href="${App.page.getState().careerPage.url}"`));
 });

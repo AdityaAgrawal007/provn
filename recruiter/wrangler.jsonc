@@ -2,5 +2,14 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "provn-careers",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "main": "src/worker.js",
+  // Files in public/ are served as before. Only /api/* runs the Worker.
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    // From `wrangler d1 create provn-careers`. Not a secret; use your own for your own copy.
+    { "binding": "DB", "database_name": "provn-careers", "database_id": "a9328309-bd0b-48f6-a10c-490cd75fa58b" }
+  ],
+  // Once a day: delete everything older than 30 days.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": { "ALLOWED_ORIGIN": "https://provn-jobs.provn-apply.workers.dev" }
 }

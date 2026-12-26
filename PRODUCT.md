@@ -29,8 +29,8 @@ Two websites on separate origins: the Provn job board and the career page of Nor
 
 ## Capabilities and Constraints
 
-- Live today: the job board lists three made-up jobs and its assistant answers about them and selects one. The career page lists the same three roles and its assistant answers about them.
-- Planned, not built: drafting, sending, code checks, timed interview, recruiter view, sample run.
+- Live today: the job board lists three made-up jobs; an applicant can draft, get a one-time code, check their repository, send, take the timed interview and delete. The career site lists the same roles, and its review page shows checks, flags and answers where a person decides. A sample run needs no key or GitHub account.
+- Not verified: any run with a real model.
 - Plain HTML, CSS and JavaScript with no build step for the pages.
 - `public/runtime/` is copied from the upstream kit and is never edited; the chat can only be styled from outside.
 - A Content-Security-Policy limits what each page may load.

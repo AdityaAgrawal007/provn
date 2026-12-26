@@ -1,0 +1,25 @@
+/* The review page. Controls and page layout come from interview.css. */
+.tampered { margin-top: 24px; padding: 20px 24px; background: var(--ink); color: #fff; }
+.tampered ul { margin: 0 0 10px; padding-left: 20px; font-weight: 600; }
+.rows { list-style: none; padding: 0; }
+.rows > li { padding: 14px 0; border-top: 1px solid var(--rule); }
+.rows strong { font-weight: 800; }
+.rows p { margin-bottom: 6px; }
+.rows .strong-flag { border: 3px solid var(--ink); padding: 14px 16px; }
+.state { font-weight: 800; }
+.detail, .timing { color: var(--soft); font-size: 14px; }
+dl { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 6px 20px; margin: 0 0 20px; }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.written { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; border: 1px solid var(--rule); }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { font-weight: 800; padding: 0; margin-bottom: 4px; }
+fieldset label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 400; }
+input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--field); }
+#note { margin-bottom: 14px; }
+#saved { margin-top: 10px; font-weight: 600; }
+@media (max-width: 760px) {
+  dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  dd { margin-bottom: 8px; }
+  .tampered { padding: 16px; }
+}

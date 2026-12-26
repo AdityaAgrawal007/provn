@@ -6,6 +6,42 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://openrouter.ai https://api.openai.com https://api.otari.ai; object-src 'none'; base-uri 'self'">
   <title>Careers at Northwind Labs (made up)</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:,">
+  <!-- The assistant imports these one after another. Fetching them together starts it sooner. -->
+  <link rel="modulepreload" href="agent-platform.js">
+  <link rel="modulepreload" href="roles.js">
+  <link rel="modulepreload" href="runtime/action-transport.js">
+  <link rel="modulepreload" href="runtime/actions.js">
+  <link rel="modulepreload" href="runtime/byok.js">
+  <link rel="modulepreload" href="runtime/cruse-render.js">
+  <link rel="modulepreload" href="runtime/cruse.js">
+  <link rel="modulepreload" href="runtime/discovered-actions.js">
+  <link rel="modulepreload" href="runtime/engine.js">
+  <link rel="modulepreload" href="runtime/enter-key.js">
+  <link rel="modulepreload" href="runtime/execution-stream.js">
+  <link rel="modulepreload" href="runtime/form-actions.js">
+  <link rel="modulepreload" href="runtime/hocon.js">
+  <link rel="modulepreload" href="runtime/in-use-line.js">
+  <link rel="modulepreload" href="runtime/index.js">
+  <link rel="modulepreload" href="runtime/kernel.js">
+  <link rel="modulepreload" href="runtime/llm.js">
+  <link rel="modulepreload" href="runtime/mcp.js">
+  <link rel="modulepreload" href="runtime/model.js">
+  <link rel="modulepreload" href="runtime/openrouter-connect.js">
+  <link rel="modulepreload" href="runtime/otari-connect.js">
+  <link rel="modulepreload" href="runtime/provider-error.js">
+  <link rel="modulepreload" href="runtime/provider-http-error.js">
+  <link rel="modulepreload" href="runtime/remote.js">
+  <link rel="modulepreload" href="runtime/runner.js">
+  <link rel="modulepreload" href="runtime/sandbox.js">
+  <link rel="modulepreload" href="runtime/trace.js">
+  <link rel="modulepreload" href="runtime/trusted-types.js">
+  <link rel="modulepreload" href="runtime/turn-control.js">
+  <link rel="modulepreload" href="runtime/turn-status.js">
+  <link rel="modulepreload" href="runtime/ui.js">
+  <link rel="modulepreload" href="runtime/web-crypto.js">
+  <link rel="modulepreload" href="runtime/generated/graph.gen.mjs">
+  <link rel="modulepreload" href="runtime/generated/validation.gen.mjs">
   <script type="module" src="app.js"></script>
   <script type="module" src="site.js"></script>
 </head>
@@ -28,6 +64,8 @@
     <ul id="needs"></ul>
     <p id="later"></p>
     <p id="decision" class="decision"></p>
+    <p><a href="https://provn-jobs.provn-apply.workers.dev/">Apply on the Provn job board</a></p>
+    <p class="data">If you apply, Northwind Labs keeps your name, email, draft, repository and demo links, check results, interview questions and answers, how long each answer took, and how often you left the tab or pasted, for 30 days. Your delete link removes them sooner.</p>
   </div>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the hiring desk</h2>

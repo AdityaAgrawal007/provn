@@ -8,15 +8,15 @@ function element(tag, text, className) {
   return node;
 }
 
-// How each skill's code will be checked. The checks are planned and not running yet.
-const PLANNED_CHECKS = {
-  JavaScript: ".js source files",
+// What the server looks for in the code, for each skill (src/checks.js).
+const LOOKS_FOR = {
+  JavaScript: ".js, .jsx, .mjs or .cjs source files",
   React: "a React import and a component",
   CSS: ".css files with styles",
   Python: ".py source files",
   FastAPI: "a FastAPI import and a route",
   SQL: "SQL queries or .sql files",
-  TypeScript: ".ts source files",
+  TypeScript: ".ts or .tsx source files",
   "Node.js": "a package.json and server code",
 };
 
@@ -27,11 +27,11 @@ function checks(role) {
     const row = element("li", "");
     row.append(
       element("strong", skill),
-      element("span", `Will look for ${PLANNED_CHECKS[skill]}`, "how"),
+      element("span", `Looks for ${LOOKS_FOR[skill]}`, "how"),
     );
     return row;
   }));
-  box.append(element("h4", "How each skill will be checked (coming)"), list);
+  box.append(element("h4", "How each skill is checked"), list);
   return box;
 }
 

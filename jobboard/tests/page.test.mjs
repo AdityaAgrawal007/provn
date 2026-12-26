@@ -87,7 +87,7 @@ test("the proof margin lists each skill of the selected job as not checked yet",
       assert.ok(shown.includes(skill), skill);
       assert.ok(shown.some((text) => text.startsWith(`The code uses ${skill}: `) && !text.includes("undefined")), skill);
     }
-    assert.match(shown.join(" "), /planned and not running yet/);
+    assert.match(shown.join(" "), /stays marked until its code is checked/);
     assert.match(document.getElementById("selection-status").textContent, new RegExp(`^${job.title} selected`));
   }
   App.page.selectJob("backend");

@@ -63,6 +63,7 @@ test("the page may connect only to itself and the listed AI providers", async ()
     "'self'", "https://generativelanguage.googleapis.com", "https://aiplatform.googleapis.com",
     "https://openrouter.ai",
     "https://api.openai.com", "https://api.otari.ai", "https://provn-careers.provn-apply.workers.dev",
+    // `wrangler dev` for the recruiter site, used only when this page is on localhost.
   ]);
   assert.deepEqual(directives["frame-src"], ["'self'", "https://provn-careers.provn-apply.workers.dev"]);
   for (const origin of (await readSiteJson("agent-manifest.json")).allowed_peers) {
@@ -72,4 +73,14 @@ test("the page may connect only to itself and the listed AI providers", async ()
   for (const url of [router.base_url, router.byok_router]) {
     assert.ok(directives["connect-src"].includes(new URL(url).origin), `The CSP blocks ${url}.`);
   }
+});
+
+test("the pages cannot be framed by another site", () => {
+  assert.equal(headers["/*"]["x-frame-options"], "DENY");
+});
+
+test("every preloaded module exists", () => {
+  const preloaded = [...page.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((match) => match[1]);
+  assert.ok(preloaded.includes("runtime/index.js"));
+  for (const path of preloaded) assert.ok(existsSync(new URL(path, SITE)), `${path} does not exist.`);
 });

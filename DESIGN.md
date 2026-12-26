@@ -158,7 +158,7 @@ A cool print palette with one working blue and one correction ink; Northwind has
 - **Hairline** (`hairline`): rules between jobs and claims.
 - **Field Stroke** (`field-stroke`): input borders.
 - **Blue Wash** (`blue-wash`): job hover and reply bubbles.
-- **Inactive Fill and Stroke** (`inactive-fill`, `inactive-stroke`): controls for features not built yet; the stroke also frames the chat.
+- **Inactive Fill and Stroke** (`inactive-fill`, `inactive-stroke`): disabled controls; the stroke also frames the chat.
 
 ### Northwind (separate company)
 - **Northwind Green** (`northwind-green`): masthead, links, focus, assistant primary controls.
@@ -204,7 +204,7 @@ Provn uses a gentle 4px radius on controls, chat and dialogs; the job list and c
 ### Buttons
 Quiet and literal.
 - **Job select:** an underlined ultramarine text button whose hit area covers the whole job row; reads "Selected" without underline once chosen.
-- **Unavailable action:** 42px, inactive fill and stroke, soft ink, labelled "(coming)" and truly disabled.
+- **Unavailable action:** 42px, inactive fill and stroke, soft ink, and truly disabled.
 - **Assistant:** Send is filled with the site's primary; secondary runtime buttons are white with a field-stroke border.
 
 ### Inputs
@@ -220,7 +220,10 @@ White row with hairline separators; blue wash on hover; solid ultramarine with w
 The skill name with a magenta wavy underline, a leader line with a caret running to a circled "?" on the margin rule, and opposite it the status in words with an outlined check list. When a job opens the marks are written in from the left (0.5s, note delayed 0.12s); no motion under reduced-motion.
 
 ### Northwind role row
-Two columns between 2px ink rules: role facts, and a pale square panel listing each skill (800) with what will be looked for.
+Two columns between 2px ink rules: role facts, and a pale square panel listing each skill (800) with what is looked for. A link under the requirements leads to the job board, where applications are sent.
+
+### Interview and review pages (Northwind)
+One narrow column in Northwind's look. The interview shows one question at a time with its code, a countdown in words and the counts it records. The review page puts a mismatch between the two sets of check results first, in an inverted block, then flags, checks, answers and the decision. Sample data is labelled in a bordered box.
 
 ### Assistant and dialogs
 The runtime is themed only from outside through `--ns-*` variables and overrides under `#agent-app`. The review dialog has a two-column detail list and an outlined decline button so the two choices differ.
@@ -233,7 +236,7 @@ The runtime is themed only from outside through `--ns-*` variables and overrides
 ### Do:
 - **Do** keep magenta for proof marks and their status.
 - **Do** join every claim to its note, on the margin at wide widths and directly under it when narrow.
-- **Do** state status in words, such as "Not checked yet", and label unbuilt features "coming".
+- **Do** state status in words, such as "Not checked yet", and never label something as working before it does.
 - **Do** keep surfaces flat and separate them with rules and tone.
 - **Do** keep Northwind square, green and clearly another company.
 

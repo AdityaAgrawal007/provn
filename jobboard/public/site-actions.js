@@ -30,7 +30,7 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "save_draft",
-    description: "Write a draft application into the page's draft box, only when the applicant asks. Code builds it from your claims and refuses a skill the resume does not mention, or a quote that is not in it. Returns what was saved, what was rejected with reasons, and the job's missing skills. Sends nothing.",
+    description: "Write a draft application into the page's draft box, only when the applicant asks. Code builds it from your claims and refuses a skill the resume does not mention, or a quote that is not in it. Returns what was saved, what was rejected with reasons, and the job's missing skills. Sends nothing: only the applicant can send, with a button on the page.",
     effect: "write",
     inputSchema: {
       type: "object",

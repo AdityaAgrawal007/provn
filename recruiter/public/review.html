@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="robots" content="noindex">
+  <title>Review an application, Northwind Labs (made up)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="interview.css">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap bar">
+    <p class="brand"><span class="compass" aria-hidden="true"></span>Northwind Labs</p>
+    <p>A made-up company, for this demo</p>
+  </div>
+</header>
+<main class="wrap page">
+  <h1>Review an application</h1>
+  <p id="sample" class="sample" hidden>Sample. Made-up data, not a real applicant.</p>
+  <p>A person decides. Nothing on this page is a score, and no AI ranks or rejects anyone.</p>
+  <p>In this demo the applicant also gets this review link, so they can see the recruiter's side and could change the decision. A real employer would keep it to itself.</p>
+  <p id="status" class="status" role="status">Loading the application…</p>
+  <p id="error" class="error" role="alert" hidden></p>
+  <button id="retry" type="button" class="secondary" hidden>Try again</button>
+  <noscript><p>This page needs JavaScript to show an application.</p></noscript>
+
+  <div id="review" hidden>
+    <div id="tampered" class="tampered" role="group" aria-labelledby="tampered-heading" hidden>
+      <h2 id="tampered-heading">Check this first: the applicant's results do not match ours</h2>
+      <ul id="tampered-list"></ul>
+      <p>This site ran the checks again. The results under Checks are its own.</p>
+    </div>
+
+    <section aria-labelledby="flags-heading">
+      <h2 id="flags-heading">Flags</h2>
+      <p>Flags are things to ask about. They do not reject anyone.</p>
+      <ul id="flags" class="rows"></ul>
+    </section>
+
+    <section aria-labelledby="application-heading">
+      <h2 id="application-heading">Application</h2>
+      <dl id="details"></dl>
+      <h3>What the applicant wrote</h3>
+      <p id="draft" class="written"></p>
+    </section>
+
+    <section aria-labelledby="checks-heading">
+      <h2 id="checks-heading">Checks</h2>
+      <ul id="checks" class="rows"></ul>
+    </section>
+
+    <section aria-labelledby="answers-heading">
+      <h2 id="answers-heading">Questions and answers</h2>
+      <p>Times are measured by the server. Tab and paste counts come from the applicant's browser and can be avoided.</p>
+      <ol id="answers" class="rows"></ol>
+    </section>
+
+    <section aria-labelledby="decision-heading">
+      <h2 id="decision-heading">Your decision</h2>
+      <form id="decision-form">
+        <fieldset>
+          <legend>Decision</legend>
+          <label><input type="radio" name="decision" id="decide-none" value=""> No decision yet</label>
+          <label><input type="radio" name="decision" id="decide-shortlist" value="shortlist"> Shortlist</label>
+          <label><input type="radio" name="decision" id="decide-decline" value="decline"> Decline</label>
+        </fieldset>
+        <label for="note">Note</label>
+        <textarea id="note" rows="4" maxlength="2000"></textarea>
+        <button id="save" type="submit">Save</button>
+        <p id="saved" role="status"></p>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -8,34 +8,42 @@ The idea: an AI agent helps you write a job application using only your own resu
 
 **Live career page (recruiter site):** https://provn-careers.provn-apply.workers.dev/
 
-**This project is unfinished.** Only a small first part works today. The table below shows which part.
-
-## How it is meant to work
+## How it works
 
 1. An agent drafts a job application from your own resume and projects. It does not invent anything.
 2. You edit and approve the draft. Nothing is sent before you approve it.
 3. A separate recruiter site checks your code and asks timed questions about it.
 4. A human decides. No AI scores or rejects you.
 
-## What works today, and what does not yet
+## What works today
 
 | Part | Status |
 | --- | --- |
-| Job board page with three made-up jobs and a button to select one | Works |
-| Assistant that answers questions about those jobs and selects one for you, on your own AI key | Works |
-| Recruiter site (a separate website): a bare career page listing the same three roles and what you need to apply | Live |
-| Assistant on the career page that answers about those three roles, on your own AI key | Built; its tests use a scripted model, not a real one |
-| Job board asking the recruiter site about roles and requirements, after you allow it | Built; its tests use a scripted model, not a real one |
-| Resume and projects box and an editable draft box, saved only in your browser | Works |
-| Assistant drafting from your resume box, quoting your own lines | Built; its tests use a scripted model, not a real one |
-| Applying, or being interviewed, on the recruiter site | Not possible yet |
-| Approving and sending an application | Planned |
-| Code checks | Planned |
-| Timed interview questions about your code | Planned |
-| Recruiter view, where a human makes the decision | Planned |
-| Clearly labelled sample run for visitors without an AI key | Planned |
+| Job board with three made-up jobs | Live |
+| Assistants on both sites, on your own AI key, and the job board asking the recruiter site about roles after you allow it | Built. Tests and the official checker use a scripted model; **no real model has been run** |
+| Drafting from your pasted resume, quoting your own lines | Built; tested with a scripted model |
+| One-time code, code checks, review before sending, sending | Live |
+| Timed interview about your code | Live |
+| Recruiter's review page with flags and a human decision | Live |
+| Sample run with a made-up applicant (no AI key, no GitHub account) | Live, and checked end to end in a browser |
+| Delete link, and automatic deletion after 30 days | Delete checked live; the daily clean-up is covered by tests only |
 
-The jobs and the company are made up for this demo. The job board can draft an application, but neither site can send or accept one.
+The jobs and the company are made up for this demo.
+
+**Known limit:** the recruiter server reads GitHub without a token unless its owner sets one. GitHub limits such calls by network address, which Cloudflare Workers share, so checks of a real repository can come back "Not checked" and give no interview questions. The sample run does not call GitHub.
+
+## Apply
+
+1. Choose a job, paste your resume, and edit the draft (or write it yourself).
+2. Give your public GitHub repository and get a one-time code. Commit it as `provn-verify.txt` in the top folder.
+3. Press **Check my evidence**, then **Review application**, then **Send application**.
+4. You get three links: the timed interview, the recruiter's review page, and delete. In this demo you get the review link too, so you can see the other side. A real employer would keep it.
+
+To skip all that, press **Try the sample run**. Turn on **Try to cheat** to send a report that claims more than the server finds, and see it flagged.
+
+## What the recruiter's server keeps
+
+Name, email, draft, repository and demo links, check results, the interview's code snippets and answers, how long each answer took, and tab-leave and paste counts. It is deleted after 30 days, or at once with the delete link. Link and delete tokens are stored only as hashes.
 
 ## Try the job board
 
@@ -68,7 +76,7 @@ The job board's assistant can ask the Northwind Labs hiring desk, `https://provn
 2. You can read the three roles and what applicants need without any AI key.
 3. The assistant there takes your own Gemini API key, and is meant to answer questions such as "What skills does the backend role need?"
 
-The site is static files only: no server code and no database.
+To apply, use the job board. The career site's server (a Cloudflare Worker with a D1 database) checks the code and runs the interview.
 
 ## Using a Google Cloud Agent Platform key
 
@@ -84,14 +92,14 @@ The key and the project ID are saved in your browser and sent to Google, not to 
 
 ## Where the AI runs, and who pays
 
-An "agent" here is an AI model that can use a few actions the page offers. The job board's can read the job list, select a job, read your stripped resume text and write the draft box. None sends anything to an employer. The career page's has one: read the roles and what applicants need.
+An "agent" here is an AI model that can use a few actions the page offers. The job board's can read the job list, select a job, read your stripped resume text and write the draft box. None sends anything to an employer: getting a code, checking and sending happen only when you press a button. The career page's has one: read the roles and what applicants need.
 
 The career page also offers that read to the job board's web address, and to no other.
 
 - Each assistant runs in your browser, on your own AI key. The site pays for no model and has no AI proxy.
 - Your messages and the page's data go to the AI provider you choose. Gemini is the default.
 
-Planned design for the recruiter site's server, which does not exist yet: it calls no AI. It will build interview questions from fixed templates applied to the applicant's code, so the questions stay secret until they are asked.
+The recruiter site's server calls no AI and gives no score. It checks the repository itself, does not trust what the browser reports, and builds interview questions from fixed templates applied to your functions. A question stays hidden until you start it.
 
 ## Run it yourself
 
@@ -110,6 +118,19 @@ Serve the job board at http://localhost:8080/, or the career page at http://loca
 node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs jobboard/public
 node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs recruiter/public --port 8788
 ```
+
+To run the whole flow locally, start the recruiter Worker with a local database, and the job board, in two terminals:
+
+```sh
+npx wrangler d1 execute provn-careers --local -c recruiter/wrangler.jsonc --file recruiter/schema.sql
+npx wrangler dev -c recruiter/wrangler.jsonc --port 8787 --var ALLOWED_ORIGIN:http://localhost:8080
+```
+
+```sh
+node jobboard/serve_local.mjs
+```
+
+`serve_local.mjs` lets the page connect to `localhost:8787`, which the published page does not allow.
 
 Run the tests for both sites. They need no AI key and call no model:
 
@@ -142,14 +163,18 @@ The checker can also make one optional real-model request, using the `CONFORMANC
 
 ### Deploy
 
-Each site is a set of static files served by its own Cloudflare Worker. To deploy your own copy, sign in to your Cloudflare account with Wrangler, then run:
+Each site is its own Cloudflare Worker. To deploy your own copy, sign in to your Cloudflare account with Wrangler, create a database, put its `database_id` in `recruiter/wrangler.jsonc`, and set `ALLOWED_ORIGIN` there to your job board's address. Then run:
 
 ```sh
+npx wrangler d1 create provn-careers
+npx wrangler d1 execute provn-careers --remote -c recruiter/wrangler.jsonc --file recruiter/schema.sql
 npx wrangler deploy -c jobboard/wrangler.jsonc
 npx wrangler deploy -c recruiter/wrangler.jsonc
 ```
 
-The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job board's address, so change it if yours differs.
+Optionally give the recruiter server a GitHub token with no private access, so its GitHub calls are not rate limited: `npx wrangler secret put GITHUB_TOKEN -c recruiter/wrangler.jsonc`.
+
+The job board's address is also in `recruiter/public/roles.js`, and the recruiter's address is in `jobboard/public/api.js` and the job board's `index.html` policy. The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job board's address, so change it if yours differs.
 
 ## What is in the repository
 
@@ -158,13 +183,18 @@ The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job b
 | `jobboard/wrangler.jsonc` | Cloudflare Worker settings for the job board |
 | `jobboard/public/index.html`, `styles.css` | The page |
 | `jobboard/public/app.js` | The jobs and the page logic |
+| `jobboard/public/apply.js`, `api.js` | Applying: code, check, review, send, links, sample run |
+| `jobboard/serve_local.mjs` | Serves the job board for a local run |
 | `jobboard/public/profile.js` | Removes contact details and checks a draft's claims |
 | `jobboard/public/site-actions.js` | The actions the agent may use |
 | `jobboard/public/site.js` | Starts the assistant |
 | `jobboard/public/agent-platform.js` | Sends an Agent Platform API key in the header Google reads |
 | `jobboard/public/provn_job_board.hocon` | Source of the agent's instructions and tools |
 | `jobboard/public/agent-manifest.json`, `links.json`, `_headers` | Agent settings, linking and HTTP headers |
-| `recruiter/` | The career page, laid out like `jobboard/`, with its agent in `public/provn_hiring_desk.hocon` |
+| `recruiter/` | The career site, laid out like `jobboard/`, with its agent in `public/provn_hiring_desk.hocon` |
+| `recruiter/src/`, `schema.sql` | The server: API, code checks, questions, sample data, database tables |
+| `recruiter/public/interview.*`, `review.*` | The applicant's interview and the recruiter's review page |
+| `docs/` | The API contract and the submission notes |
 | `recruiter/public/roles.js` | The roles and applicant requirements, used by the page and its actions |
 | `recruiter/public/bridge/bridge-actions.js` | The read offered to the job board. Written by hand |
 | `jobboard/tests/`, `recruiter/tests/` | Tests, run with `npm test` |

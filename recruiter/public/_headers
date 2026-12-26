@@ -1,6 +1,10 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+/interview*
+  X-Frame-Options: DENY
+/review*
+  X-Frame-Options: DENY
 /agent-manifest.json
   Access-Control-Allow-Origin: *
 /provn_hiring_desk.network.json

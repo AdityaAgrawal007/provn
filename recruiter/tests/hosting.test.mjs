@@ -69,3 +69,14 @@ test("the page may connect only to itself and the listed AI providers", async ()
     assert.ok(directives["connect-src"].includes(new URL(url).origin), `The CSP blocks ${url}.`);
   }
 });
+
+test("the interview and review pages cannot be framed, and the bridge still can", () => {
+  for (const name of ["/interview*", "/review*"]) assert.equal(headers[name]["x-frame-options"], "DENY", name);
+  assert.equal(headers["/*"]["x-frame-options"], undefined);
+});
+
+test("every preloaded module exists", () => {
+  const preloaded = [...page.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((match) => match[1]);
+  assert.ok(preloaded.includes("runtime/index.js"));
+  for (const path of preloaded) assert.ok(existsSync(new URL(path, SITE)), `${path} does not exist.`);
+});

@@ -1,4 +1,5 @@
 // The job board page. The buttons and the assistant both use App.page and App.desk.
+import { ApplicationFlow, STATUS_WORDS, element } from "./apply.js";
 import { checkClaims, mentions, stripPersonal } from "./profile.js";
 
 const CAREER_PAGE = { name: "Northwind Labs career page", url: "https://provn-careers.provn-apply.workers.dev/" };
@@ -7,9 +8,12 @@ const HOW_TO_APPLY = {
   steps: [
     "Paste your resume and projects into the box 'Your resume and projects' on this page. It is saved only in this browser.",
     "Ask the assistant to tailor it for one job. Lines quoted from your resume appear in the draft box.",
-    "Edit the draft yourself.",
+    "Edit the draft yourself, and type your name and email.",
+    "Under 'Prove it and apply', give your GitHub repository (and a demo address if you have one) and press 'Get my one-time code'.",
+    "Put the code in a file named provn-verify.txt in that repository, commit and push, then press 'Check my evidence'.",
+    "Press 'Review application', read it, then press 'Send application'. You get interview, review and delete links.",
   ],
-  status: "Sending an application is not available yet, on Provn or on Northwind Labs. Nothing is sent.",
+  status: "You can apply on this page. Only you can get the code, check the evidence and send: the assistant cannot. No AI key? Use 'Try the sample run'.",
 };
 
 const STORE_KEY = "provn-application-v1";
@@ -23,24 +27,17 @@ const JOBS = [
     summary: "Ship small features from database to screen.", skills: ["TypeScript", "Node.js", "SQL"] },
 ];
 
-// How each skill's code will be checked. The checks are planned and not running yet.
-const PLANNED_CHECKS = {
-  JavaScript: ".js source files",
+// What the check looks for in the code, for each skill.
+const LOOKS_FOR = {
+  JavaScript: ".js, .jsx, .mjs or .cjs source files",
   React: "a React import and a component",
   CSS: ".css files with styles",
   Python: ".py source files",
   FastAPI: "a FastAPI import and a route",
   SQL: "SQL queries or .sql files",
-  TypeScript: ".ts source files",
+  TypeScript: ".ts or .tsx source files",
   "Node.js": "a package.json and server code",
 };
-
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
 
 // One row of the page: the claim on the left, its note in the proof margin.
 function row(tag, className, left, note = []) {
@@ -53,75 +50,92 @@ function row(tag, className, left, note = []) {
   return node;
 }
 
-// A claim with its query mark, joined to the planned checks in the margin.
-function claimRow(name, caption, codeCheck) {
+// What the margin says about one claim, from the last evidence check if there is one.
+function outcome(skill, claimed, results) {
+  const texts = ["The repository exists and is public", "A one-time code we give you appears in it",
+    `The code uses ${skill}: ${LOOKS_FOR[skill] || "files that use it"}`];
+  if (!claimed) return { state: "not_checked", word: "Not claimed", aside: "You unticked it", texts, checks: [] };
+  if (!results) return { state: "not_checked", word: "Not checked yet", aside: "Press Check my evidence", texts, checks: [] };
+  const checks = [results.repo, results.ownership,
+    results.skills.find((item) => item.skill === skill) || { status: "not_checked", detail: "" }];
+  const state = checks.some((check) => check.status === "failed") ? "failed"
+    : checks.every((check) => check.status === "passed") ? "passed" : "not_checked";
+  return { state, word: STATUS_WORDS[state], aside: "Checked by Northwind Labs", texts, checks };
+}
+
+// A claim with its query mark, joined to its checks in the margin.
+function claimRow(name, caption, { state, word, aside, texts, checks: found }) {
   const line = element("div", "", "claim-line");
   const lead = element("span", "", "lead");
-  const query = element("span", "?", "query");
+  const query = element("span", state === "passed" ? "\u2713" : "?", "query");
   lead.setAttribute("aria-hidden", "true");
   query.setAttribute("aria-hidden", "true");
   line.append(element("h3", name), lead, query);
   const status = element("p", "", "status");
-  status.append(element("strong", "Not checked yet"), element("span", "Checks coming"));
+  status.append(element("strong", word), element("span", aside));
   const checks = element("ul", "", "checks");
-  checks.setAttribute("aria-label", `Planned checks for ${name}`);
-  checks.append(...[
-    "The repository exists and is public",
-    "A one-time code we give you appears in it",
-    codeCheck,
-  ].map((text) => element("li", text)));
-  return row("article", "claim", [line, element("p", caption, "caption")], [status, checks]);
+  checks.setAttribute("aria-label", `Checks for ${name}`);
+  checks.append(...texts.map((text, index) => {
+    const check = found[index];
+    if (!check) return element("li", text);
+    const detail = check.detail ? ` \u2014 ${check.detail}` : "";
+    return element("li", `${STATUS_WORDS[check.status]}: ${text}${detail}`, check.status);
+  }));
+  return row("article", `claim ${state}`, [line, element("p", caption, "caption")], [status, checks]);
 }
 
 function marginHeading() {
   return [
     element("h2", "Proof margin"),
-    element("p", "Each required skill stays marked until its code is checked. The checks listed here are planned and not running yet."),
+    element("p", "Each required skill stays marked until its code is checked. Northwind Labs runs the checks when you press Check my evidence."),
   ];
+}
+
+function link(text, href) {
+  const anchor = element("a", text);
+  anchor.href = href;
+  return anchor;
 }
 
 function emptyDetail() {
+  const sample = element("p", "", "caption");
+  sample.append(link("No AI key? Try the sample run", "#sample"));
   return [
     row("div", "head", [
       element("h2", "Choose a job"),
-      element("p", "Pick one from the open jobs to see the skills it needs and how each one will be checked.", "sum"),
+      element("p", "Pick one from the open jobs to see the skills it needs and how each one is checked.", "sum"),
+      sample,
     ], marginHeading()),
-    claimRow("A skill you claim", "Every required skill gets its own mark, like this one.", "The code uses that skill"),
+    claimRow("A skill you claim", "Every required skill gets its own mark, like this one.",
+      { state: "not_checked", word: "Not checked yet", aside: "Choose a job",
+        texts: ["The repository exists and is public", "A one-time code we give you appears in it", "The code uses that skill"], checks: [] }),
   ];
 }
 
-function jobDetail(job) {
-  const label = element("label", "Repository that shows your work");
-  label.setAttribute("for", "repo");
-  const input = element("input");
-  input.id = "repo";
-  input.type = "url";
-  input.disabled = true;
-  input.placeholder = "https://github.com/your-name/your-project";
-  const button = element("button", "Check evidence (coming)");
-  button.type = "button";
-  button.disabled = true;
-  const line = element("div", "", "repo-line");
-  line.append(input, button);
+function jobDetail(job, claimed, proof) {
+  const next = element("p", "", "jump");
+  next.append(link("Add your repository and apply", "#apply"), link("Try the sample run", "#sample"));
   return [
     row("div", "head", [
       element("h2", job.title),
       element("p", `${job.company} · ${job.location}`, "meta"),
       element("p", job.summary, "sum"),
     ], marginHeading()),
-    row("div", "repo", [label, line, element("p", "Coming later: you cannot submit a repository yet.", "caption")]),
+    row("div", "repo", [next]),
     // Narrow screens show the margin heading here instead, next to the first claim.
     row("div", "subhead", [element("h2", "Skills this job requires")], marginHeading()),
     ...job.skills.map((skill, index) => claimRow(
       skill,
       `Required skill ${index + 1} of ${job.skills.length}`,
-      `The code uses ${skill}: ${PLANNED_CHECKS[skill]}`,
+      outcome(skill, claimed.includes(skill), proof?.results),
     )),
   ];
 }
 
 class JobBoard {
   selectedId = null;
+  // Set below. It holds the applicant's evidence check, which agents are never given.
+  flow = null;
 
   getState() {
     return structuredClone({ jobs: JOBS, selectedJobId: this.selectedId, howToApply: HOW_TO_APPLY, careerPage: CAREER_PAGE });
@@ -131,6 +145,7 @@ class JobBoard {
     if (!JOBS.some((job) => job.id === id)) return { ok: false, reason: "There is no job with that id." };
     this.selectedId = id;
     this.render();
+    this.flow?.refresh();
     return { ok: true, selectedJobId: id };
   }
 
@@ -148,9 +163,11 @@ class JobBoard {
   // never takes focus from a job button.
   renderDetail() {
     const job = JOBS.find((item) => item.id === this.selectedId);
-    document.querySelector("#job-detail").replaceChildren(...(job ? jobDetail(job) : emptyDetail()));
+    const proof = job && this.flow?.proofFor(job.id);
+    document.querySelector("#job-detail").replaceChildren(...(job
+      ? jobDetail(job, this.flow?.claimed(job) ?? job.skills, proof) : emptyDetail()));
     document.querySelector("#selection-status").textContent = job
-      ? `${job.title} selected. ${job.skills.length} skills, none checked yet.`
+      ? `${job.title} selected. ${job.skills.length} skills, ${proof ? "evidence checked" : "none checked yet"}.`
       : "";
   }
 
@@ -319,13 +336,19 @@ class ApplicationDesk {
     }
     field("restore-draft").addEventListener("click", () => this.restore());
     field("clear-profile").addEventListener("click", () => {
-      if (globalThis.confirm?.("Clear your resume, name, email and draft from this browser?") === false) return;
+      if (globalThis.confirm?.("Clear your resume, name, email, draft and repository from this browser? Links to sent applications stay.") === false) return;
       this.clear();
+      this.page.flow?.clear();
     });
   }
 }
 
 const page = new JobBoard();
-export const App = { page, desk: new ApplicationDesk(page) };
+const desk = new ApplicationDesk(page);
+export const App = { page, desk, apply: new ApplicationFlow(page, JOBS) };
+page.flow = App.apply;
 App.page.render();
-if (typeof document !== "undefined") App.desk.start();
+if (typeof document !== "undefined") {
+  App.desk.start();
+  App.apply.start();
+}

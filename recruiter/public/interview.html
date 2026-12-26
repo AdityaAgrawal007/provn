@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="robots" content="noindex">
+  <title>Interview, Northwind Labs (made up)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="interview.css">
+  <script type="module" src="interview.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap bar">
+    <p class="brand"><span class="compass" aria-hidden="true"></span>Northwind Labs</p>
+    <p>A made-up company, for this demo</p>
+  </div>
+</header>
+<main class="wrap page">
+  <h1>Questions about your code</h1>
+  <p id="sample" class="sample" hidden>Sample. This interview uses made-up data.</p>
+  <p id="status" class="status" role="status">Loading your interview…</p>
+  <p id="error" class="error" role="alert" hidden></p>
+  <button id="retry" type="button" class="secondary" hidden>Try again</button>
+  <noscript><p>This page needs JavaScript to run the interview.</p></noscript>
+
+  <section id="intro" aria-labelledby="intro-heading" hidden>
+    <h2 id="intro-heading">Read this before you start</h2>
+    <ul class="rules">
+      <li id="rule-count"></li>
+      <li>Each question shows a piece of code from your repository. You have 3 minutes for each. You can still send after that, and the answer is marked late.</li>
+      <li>The clock starts when a question is shown. The server keeps the time, so reloading the page does not restart it.</li>
+      <li>This page counts each time you leave this tab and each time you paste or drop text. You see the counts, and they are sent to the reviewer with your answer. How long you took is recorded too.</li>
+      <li>This is not tamper-proof. It only counts what your browser reports, and it cannot see other devices or people.</li>
+      <li>Nothing here scores or rejects you. A person reads your answers and decides.</li>
+      <li>Northwind Labs keeps your name, email, draft, repository and demo links, check results, interview questions and answers, how long each answer took, and how often you left the tab or pasted, for 30 days. Your delete link removes them sooner.</li>
+    </ul>
+    <button id="start" type="button">Start</button>
+  </section>
+
+  <section id="question" aria-labelledby="question-heading" hidden>
+    <div class="question-top">
+      <h2 id="question-heading" tabindex="-1">Question</h2>
+      <p id="timer" class="timer" role="timer"></p>
+    </div>
+    <p id="time-note" class="time-note" aria-live="polite"></p>
+    <p id="prompt" class="prompt"></p>
+    <p id="file" class="file"></p>
+    <pre id="snippet" class="snippet" tabindex="0" aria-label="Code this question is about"></pre>
+    <form id="answer-form">
+      <label for="answer">Your answer</label>
+      <textarea id="answer" rows="8" maxlength="5000" spellcheck="true"></textarea>
+      <p id="counts" class="counts" aria-live="polite"></p>
+      <button id="send" type="submit">Send answer</button>
+    </form>
+  </section>
+
+  <section id="between" aria-labelledby="between-heading" hidden>
+    <h2 id="between-heading" tabindex="-1">Answer sent</h2>
+    <p id="sent-note"></p>
+    <button id="next" type="button">Show the next question</button>
+  </section>
+
+  <section id="done" aria-labelledby="done-heading" hidden>
+    <h2 id="done-heading" tabindex="-1">You have finished</h2>
+    <p id="done-note">Your answers were sent. A person at Northwind Labs reads them and decides. You can close this page.</p>
+  </section>
+</main>
+</body>
+</html>

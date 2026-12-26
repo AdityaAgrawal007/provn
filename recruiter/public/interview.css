@@ -1,0 +1,33 @@
+/* Controls and layout for the interview and review pages, on top of styles.css. */
+[hidden] { display: none !important; }
+.mast .bar p:not(.brand) { font-size: 14px; }
+.page { max-width: 824px; padding-top: 40px; padding-bottom: 64px; overflow-wrap: break-word; }
+.page h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; letter-spacing: -.02em; margin-bottom: 16px; }
+.page h2 { font-size: 23px; font-weight: 800; margin-bottom: 12px; }
+.page h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.page section { margin-top: 32px; padding-top: 24px; border-top: 2px solid var(--ink); }
+.page section p { margin-bottom: 10px; }
+.sample { display: inline-block; margin-bottom: 12px; padding: 6px 12px; border: 2px solid var(--ink); font-weight: 800; }
+.status { font-weight: 600; }
+.status:empty, .time-note:empty { display: none; }
+.error { padding: 10px 14px; border: 2px solid var(--ink); background: var(--pale); font-weight: 600; margin: 12px 0; }
+button { min-height: 44px; padding: 8px 20px; border: 2px solid var(--field); border-radius: 0; background: var(--field); color: #fff; font: 600 15px var(--text); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--deep); }
+button.secondary { background: #fff; color: var(--ink); border-color: #6d827a; }
+button.secondary:hover:not(:disabled) { background: var(--pale); }
+button:disabled { background: var(--pale); border-color: var(--rule); color: var(--soft); cursor: default; }
+label { display: block; font-weight: 600; margin: 16px 0 6px; }
+textarea { display: block; width: 100%; padding: 10px 12px; border: 1px solid #6d827a; border-radius: 0; background: #fff; color: var(--ink); font: 400 16px/1.55 var(--text); resize: vertical; }
+.rules { padding-left: 20px; margin-bottom: 24px; }
+.rules li { margin-bottom: 8px; }
+.question-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+.timer { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.time-note { font-weight: 600; }
+.prompt { font-size: 18px; }
+.file { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+.snippet { margin: 0 0 8px; max-width: 100%; max-height: 420px; overflow: auto; padding: 14px 16px; background: var(--pale); font: 400 13px/1.6 ui-monospace, Consolas, monospace; tab-size: 2; }
+.counts { margin: 8px 0 12px; font-size: 14px; color: var(--soft); }
+@media (max-width: 760px) {
+  .page { padding-top: 28px; }
+  .snippet { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
