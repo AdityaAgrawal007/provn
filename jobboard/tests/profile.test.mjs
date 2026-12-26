@@ -146,6 +146,6 @@ test("the page says where the resume goes and when anything is sent", async () =
   const page = await readSite("index.html");
   assert.match(page, /resume text goes to the AI provider you choose/);
   assert.match(page, /best effort/);
-  assert.match(page, /Nothing is sent until you press Send application/);
+  assert.match(page, /its server only when you press Send application there/);
   assert.ok(page.includes(`href="${App.page.getState().careerPage.url}"`));
 });

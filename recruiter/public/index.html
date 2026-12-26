@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://openrouter.ai https://api.openai.com https://api.otari.ai; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://provn-jobs.provn-apply.workers.dev https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://openrouter.ai https://api.openai.com https://api.otari.ai; frame-src 'self' https://provn-jobs.provn-apply.workers.dev; object-src 'none'; base-uri 'self'">
   <title>Careers at Northwind Labs (made up)</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:,">
   <!-- The assistant imports these one after another. Fetching them together starts it sooner. -->
   <link rel="modulepreload" href="agent-platform.js">
   <link rel="modulepreload" href="roles.js">
+  <link rel="modulepreload" href="apply.js">
+  <link rel="modulepreload" href="fill.js">
   <link rel="modulepreload" href="runtime/action-transport.js">
   <link rel="modulepreload" href="runtime/actions.js">
   <link rel="modulepreload" href="runtime/byok.js">
@@ -43,12 +45,15 @@
   <link rel="modulepreload" href="runtime/generated/graph.gen.mjs">
   <link rel="modulepreload" href="runtime/generated/validation.gen.mjs">
   <script type="module" src="app.js"></script>
+  <script type="module" src="form.js"></script>
   <script type="module" src="site.js"></script>
 </head>
 <body>
 <header class="mast">
   <div class="wrap bar">
     <p class="brand"><span class="compass" aria-hidden="true"></span>Northwind Labs</p>
+    <a href="#apply">Apply</a>
+    <a href="#sample">Sample run</a>
     <a href="#assistant">Ask the hiring desk</a>
   </div>
   <div class="wrap hero">
@@ -59,17 +64,77 @@
 <main class="wrap">
   <h2>Open roles</h2>
   <ul id="roles" class="roles"></ul>
-  <div class="apply">
+  <div class="needs">
     <h2>What you need to apply</h2>
     <ul id="needs"></ul>
     <p id="later"></p>
     <p id="decision" class="decision"></p>
-    <p><a href="https://provn-jobs.provn-apply.workers.dev/">Apply on the Provn job board</a></p>
-    <p class="data">If you apply, Northwind Labs keeps your name, email, draft, repository and demo links, check results, interview questions and answers, how long each answer took, and how often you left the tab or pasted, for 30 days. Your delete link removes them sooner.</p>
+    <p class="data">If you apply, Northwind Labs keeps your name, email, resume text, repository and demo links, check results, interview questions and answers, how long each answer took, and how often you left the tab or pasted, for 30 days. Your delete link removes them sooner.</p>
   </div>
+  <section id="apply" class="form" aria-labelledby="apply-heading">
+    <h2 id="apply-heading">Application form</h2>
+    <p>Fill in every box. Northwind does not keep a profile for you.</p>
+    <p><button id="fill-provn" type="button" class="secondary">Fill from Provn</button></p>
+    <p id="fill-status" class="hint" role="status">Saved your details on Provn? This opens a Provn window that lists them and asks before sharing. No AI is used.</p>
+
+    <label for="job">Role</label>
+    <select id="job" autocomplete="off"></select>
+    <label for="applicant-name">Full name</label>
+    <input id="applicant-name" type="text" maxlength="100" autocomplete="off" required>
+    <label for="applicant-email">Email</label>
+    <input id="applicant-email" type="email" maxlength="200" autocomplete="off" required>
+    <label for="resume-text">Resume text (required). Paste or type it; files are not accepted.</label>
+    <textarea id="resume-text" rows="12" maxlength="20000" autocomplete="off" spellcheck="false" required></textarea>
+    <label for="repo-url">GitHub repository that shows your work</label>
+    <input id="repo-url" type="url" maxlength="200" autocomplete="off" spellcheck="false" placeholder="https://github.com/your-name/your-project" required>
+    <label for="demo-url">Demo address (optional)</label>
+    <input id="demo-url" type="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://your-demo.example">
+    <fieldset>
+      <legend>Skills you claim for this role</legend>
+      <div id="claimed-skills" class="ticks" tabindex="-1"></div>
+    </fieldset>
+
+    <h3>Prove the repository is yours</h3>
+    <p>Get a one-time code, put it in a file named provn-verify.txt in the top folder of your public repository, commit, push, then check your evidence.</p>
+    <p><button id="get-code" type="button" class="secondary">Get my one-time code</button></p>
+    <div id="code-box" class="code-box" hidden>
+      <code id="code-value"></code>
+      <p id="code-help"></p>
+    </div>
+    <p id="code-status" class="hint" role="status"></p>
+    <p><button id="check-evidence" type="button" class="secondary">Check my evidence</button></p>
+    <p id="check-status" class="hint" role="status">A check sends your repository and demo address to Northwind Labs. It is not an application.</p>
+    <div id="check-summary" class="results"></div>
+
+    <label class="tick cheat"><input id="cheat" type="checkbox" autocomplete="off"><span>Try to cheat (demo switch)</span></label>
+    <p class="hint">When on, the report sent with your application claims every check passed, plus a skill nobody checked. Northwind flags it.</p>
+    <p><button id="review-application" type="button" class="primary">Review application</button></p>
+    <p id="send-status" class="hint" role="status"></p>
+
+    <h3 id="sent-heading" tabindex="-1">Sent applications</h3>
+    <p id="sent-empty" class="hint">Nothing sent from this browser yet. Your interview, review and delete links appear here.</p>
+    <ul id="sent-list" class="sent"></ul>
+    <p id="sent-status" class="hint" role="status"></p>
+    <p class="hint">The links are kept only in this browser. In this demo you also get the recruiter's review link, so you can see the other side. A real employer would keep it to itself.</p>
+
+    <div id="sample">
+      <h3>Sample run</h3>
+      <p>See the whole flow with a made-up applicant. No AI key and no GitHub account needed.</p>
+      <p><button id="sample-open" type="button" class="secondary" aria-expanded="false" aria-controls="sample-panel">Try the sample run</button></p>
+      <div id="sample-panel" hidden>
+        <h4 id="sample-heading" tabindex="-1">Sample: a made-up applicant for Backend Developer</h4>
+        <p class="hint">The applicant and project are made up. This text was written in advance. Northwind checks bundled sample files without calling GitHub, and labels everything "sample". Your own boxes above are not touched.</p>
+        <pre id="sample-draft"></pre>
+        <label class="tick cheat"><input id="sample-cheat" type="checkbox" autocomplete="off"><span>Try to cheat (demo switch)</span></label>
+        <p><button id="sample-review" type="button" class="primary">Review sample application</button></p>
+        <p id="sample-status" class="hint" role="status"></p>
+        <div id="sample-results" class="results"></div>
+      </div>
+    </div>
+  </section>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the hiring desk</h2>
-    <p>It can tell you about these roles and what you need to apply.</p>
+    <p>It can tell you about these roles and what you need to apply. It can also ask the Provn job board to fill the form above: you approve on Provn what is shared, and the assistant is not shown it. It never sends your application.</p>
     <p class="assistant-note">It runs in your browser on your own AI key. Your messages and this page's data go to the AI provider you choose below.</p>
     <p id="assistant-status" role="status">Connecting the assistant… If this message stays, you can still use the page directly.</p>
     <div id="agent-app">

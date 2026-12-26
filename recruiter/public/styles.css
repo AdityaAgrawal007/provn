@@ -30,7 +30,7 @@ a { color: var(--field); text-underline-offset: 3px; }
 .hero h1 { font-size: clamp(36px, 6vw, 68px); font-weight: 800; letter-spacing: -.025em; }
 .hero p { margin-top: 16px; font-size: 18px; max-width: 60ch; }
 
-main > h2, .apply h2 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+main > h2, .needs h2, .form h2 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
 main > h2 { padding-top: 48px; margin-bottom: 20px; }
 .roles { list-style: none; padding: 0; border-bottom: 2px solid var(--ink); }
 .role { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px; padding: 28px 0; border-top: 2px solid var(--ink); }
@@ -45,11 +45,50 @@ main > h2 { padding-top: 48px; margin-bottom: 20px; }
 .checks strong { font-size: 16px; font-weight: 800; }
 .checks .how { color: var(--ink); }
 
-.apply { margin-top: 48px; }
-.apply ul { margin: 14px 0; padding-left: 20px; max-width: 68ch; }
-.apply li { margin-bottom: 4px; }
-.apply p { max-width: 68ch; margin-top: 10px; }
+.needs { margin-top: 48px; }
+.needs ul { margin: 14px 0; padding-left: 20px; max-width: 68ch; }
+.needs li { margin-bottom: 4px; }
+.needs p { max-width: 68ch; margin-top: 10px; }
 .decision { font-weight: 600; }
+
+/* The application form: every box typed by hand. */
+.form { margin-top: 56px; padding-top: 32px; border-top: 2px solid var(--ink); }
+.form > * { max-width: 760px; }
+.form p { margin-top: 10px; }
+.form h3 { margin-top: 32px; font-size: 20px; font-weight: 800; }
+.form h4 { margin-top: 14px; font-size: 16px; }
+.form label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+.form input, .form select, .form textarea { display: block; width: 100%; border: 1px solid #6d827a; border-radius: 0; background: #fff; color: var(--ink); font: 400 16px var(--text); }
+.form input, .form select { height: 42px; padding: 0 12px; }
+.form textarea { padding: 10px 12px; resize: vertical; }
+.form input::placeholder { color: var(--soft); opacity: 1; }
+.form fieldset { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.form legend { padding: 0; font-weight: 600; font-size: 14px; }
+.ticks { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.form label.tick { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; font-weight: 400; cursor: pointer; }
+.form .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--field); }
+.form label.tick.cheat { margin-top: 24px; font-weight: 600; }
+.form button, .apply-review button { min-height: 42px; padding: 0 18px; border: 1px solid var(--field); border-radius: 0; font: 600 14px var(--text); cursor: pointer; }
+.form .primary, .apply-review .primary { background: var(--field); color: #fff; }
+.form .secondary { background: #fff; color: var(--field); }
+.form .plain { margin-top: 8px; background: #fff; color: var(--ink); border-color: #6d827a; }
+.form [aria-busy="true"] { opacity: .6; cursor: progress; }
+.hint { color: var(--soft); font-size: 14px; }
+.code-box { margin-top: 12px; padding: 12px; background: var(--pale); }
+.code-box code { display: block; font: 600 18px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.code-box p { font-size: 14px; overflow-wrap: anywhere; }
+.results { overflow-wrap: anywhere; font-size: 14px; }
+.results .checks, ul.checks { list-style: none; padding: 0; margin-top: 8px; }
+.results li, .apply-review li { padding: 6px 0; border-top: 1px solid var(--rule); }
+.results li.failed { font-weight: 600; }
+.sent { list-style: none; padding: 0; }
+.sent li { padding: 12px 0; border-top: 1px solid var(--rule); }
+.sent h3 { margin: 0; font-size: 16px; }
+.sent .links { display: flex; flex-wrap: wrap; gap: 6px 20px; font-weight: 600; font-size: 14px; }
+#sample pre, .apply-review pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 10px; padding: 10px 12px; background: var(--pale); font: 400 14px var(--text); }
+.apply-review h3 { font-size: 15px; }
+.apply-review p { margin-top: 10px; }
+.apply-review .cheat-note { font-weight: 600; }
 
 .assistant { margin-top: 56px; padding: 32px 0 56px; border-top: 2px solid var(--ink); }
 .assistant > * { max-width: 760px; }

@@ -1,31 +1,35 @@
 // The job board page. The buttons and the assistant both use App.page and App.desk.
-import { ApplicationFlow, STATUS_WORDS, element } from "./apply.js";
 import { checkClaims, mentions, stripPersonal } from "./profile.js";
+import { QuickApply, element } from "./quick.js";
+import { STORE_KEY, northwindOrigin } from "./share.js";
 
 const CAREER_PAGE = { name: "Northwind Labs career page", url: "https://provn-careers.provn-apply.workers.dev/" };
 
 const HOW_TO_APPLY = {
   steps: [
-    "Paste your resume and projects into the box 'Your resume and projects' on this page. It is saved only in this browser.",
-    "Ask the assistant to tailor it for one job. Lines quoted from your resume appear in the draft box.",
-    "Edit the draft yourself, and type your name and email.",
-    "Under 'Prove it and apply', give your GitHub repository (and a demo address if you have one) and press 'Get my one-time code'.",
-    "Put the code in a file named provn-verify.txt in that repository, commit and push, then press 'Check my evidence'.",
-    "Press 'Review application', read it, then press 'Send application'. You get interview, review and delete links.",
+    "Under 'Your saved details', save your name, email and links, and paste your resume and projects. They are saved only in this browser.",
+    "Ask the assistant to tailor your resume for one job. Lines quoted from your resume appear in the draft box. Edit it yourself.",
+    "Bluepeak Systems (Quick apply): choose the job, check the form already filled under 'Quick apply', press 'Review application', then 'Submit application'. It is a demo: nothing is sent anywhere.",
+    "Northwind Labs roles: press 'Apply on Northwind's site'. There you fill its form again, by hand or with 'Fill from Provn', get a one-time code, check your repository, send, and take a timed interview.",
   ],
-  status: "You can apply on this page. Only you can get the code, check the evidence and send: the assistant cannot. No AI key? Use 'Try the sample run'.",
+  status: "Only you can submit or send an application: the assistant cannot. No AI key? Northwind's site has a sample run.",
 };
 
-const STORE_KEY = "provn-application-v1";
+const NORTHWIND = "Northwind Labs (made up)";
 
 const JOBS = [
-  { id: "frontend", title: "Frontend Developer", company: "Northwind Labs (made up)", location: "Remote, India",
+  { id: "frontend", title: "Frontend Developer", company: NORTHWIND, location: "Remote, India",
     summary: "Build the screens of a logistics dashboard.", skills: ["JavaScript", "React", "CSS"] },
-  { id: "backend", title: "Backend Developer", company: "Northwind Labs (made up)", location: "Pune",
+  { id: "backend", title: "Backend Developer", company: NORTHWIND, location: "Pune",
     summary: "Build the APIs that track shipments.", skills: ["Python", "FastAPI", "SQL"] },
-  { id: "fullstack", title: "Full-stack Intern", company: "Northwind Labs (made up)", location: "Remote, India",
+  { id: "fullstack", title: "Full-stack Intern", company: NORTHWIND, location: "Remote, India",
     summary: "Ship small features from database to screen.", skills: ["TypeScript", "Node.js", "SQL"] },
+  { id: "webdev", title: "Junior Web Developer", company: "Bluepeak Systems (made up)", location: "Bengaluru",
+    summary: "Keep a booking website quick and tidy.", skills: ["HTML", "JavaScript", "CSS"], quickApply: true },
 ];
+
+const applyWay = (job) => (job.quickApply ? "Quick apply" : "Apply on Northwind's site");
+const applyUrl = (job) => `${northwindOrigin()}/?job=${job.id}#apply`;
 
 // What the check looks for in the code, for each skill.
 const LOOKS_FOR = {
@@ -50,24 +54,19 @@ function row(tag, className, left, note = []) {
   return node;
 }
 
-// What the margin says about one claim, from the last evidence check if there is one.
-function outcome(skill, claimed, results) {
-  const texts = ["The repository exists and is public", "A one-time code we give you appears in it",
-    `The code uses ${skill}: ${LOOKS_FOR[skill] || "files that use it"}`];
-  if (!claimed) return { state: "not_checked", word: "Not claimed", aside: "You unticked it", texts, checks: [] };
-  if (!results) return { state: "not_checked", word: "Not checked yet", aside: "Press Check my evidence", texts, checks: [] };
-  const checks = [results.repo, results.ownership,
-    results.skills.find((item) => item.skill === skill) || { status: "not_checked", detail: "" }];
-  const state = checks.some((check) => check.status === "failed") ? "failed"
-    : checks.every((check) => check.status === "passed") ? "passed" : "not_checked";
-  return { state, word: STATUS_WORDS[state], aside: "Checked by Northwind Labs", texts, checks };
+// What the margin says about one claim. Nothing is checked on this site.
+function outcome(job, skill) {
+  return job.quickApply
+    ? { word: "Not checked", aside: "Bluepeak asks for no check", texts: ["No code check or interview for this job"] }
+    : { word: "Not checked yet", aside: "Checked on Northwind's site", texts: ["The repository exists and is public",
+      "A one-time code Northwind gives you appears in it", `The code uses ${skill}: ${LOOKS_FOR[skill] || "files that use it"}`] };
 }
 
 // A claim with its query mark, joined to its checks in the margin.
-function claimRow(name, caption, { state, word, aside, texts, checks: found }) {
+function claimRow(name, caption, { word, aside, texts }) {
   const line = element("div", "", "claim-line");
   const lead = element("span", "", "lead");
-  const query = element("span", state === "passed" ? "\u2713" : "?", "query");
+  const query = element("span", "?", "query");
   lead.setAttribute("aria-hidden", "true");
   query.setAttribute("aria-hidden", "true");
   line.append(element("h3", name), lead, query);
@@ -75,19 +74,16 @@ function claimRow(name, caption, { state, word, aside, texts, checks: found }) {
   status.append(element("strong", word), element("span", aside));
   const checks = element("ul", "", "checks");
   checks.setAttribute("aria-label", `Checks for ${name}`);
-  checks.append(...texts.map((text, index) => {
-    const check = found[index];
-    if (!check) return element("li", text);
-    const detail = check.detail ? ` \u2014 ${check.detail}` : "";
-    return element("li", `${STATUS_WORDS[check.status]}: ${text}${detail}`, check.status);
-  }));
-  return row("article", `claim ${state}`, [line, element("p", caption, "caption")], [status, checks]);
+  checks.append(...texts.map((text) => element("li", text)));
+  return row("article", "claim", [line, element("p", caption, "caption")], [status, checks]);
 }
 
-function marginHeading() {
+function marginHeading(job) {
   return [
     element("h2", "Proof margin"),
-    element("p", "Each required skill stays marked until its code is checked. Northwind Labs runs the checks when you press Check my evidence."),
+    element("p", job?.quickApply
+      ? "Bluepeak Systems runs no code check and no interview for this job, so your claims stay marked."
+      : "Each required skill stays marked until its code is checked. Northwind Labs checks it on its own site when you apply there."),
   ];
 }
 
@@ -99,53 +95,58 @@ function link(text, href) {
 
 function emptyDetail() {
   const sample = element("p", "", "caption");
-  sample.append(link("No AI key? Try the sample run", "#sample"));
+  sample.append(link("No AI key? Try the sample run on Northwind's site", `${northwindOrigin()}/#sample`));
   return [
     row("div", "head", [
       element("h2", "Choose a job"),
-      element("p", "Pick one from the open jobs to see the skills it needs and how each one is checked.", "sum"),
+      element("p", "Pick one from the open jobs to see the skills it needs and how you apply.", "sum"),
       sample,
     ], marginHeading()),
     claimRow("A skill you claim", "Every required skill gets its own mark, like this one.",
-      { state: "not_checked", word: "Not checked yet", aside: "Choose a job",
-        texts: ["The repository exists and is public", "A one-time code we give you appears in it", "The code uses that skill"], checks: [] }),
+      { word: "Not checked yet", aside: "Choose a job",
+        texts: ["The repository exists and is public", "A one-time code appears in it", "The code uses that skill"] }),
   ];
 }
 
-function jobDetail(job, claimed, proof) {
+function jobDetail(job) {
   const next = element("p", "", "jump");
-  next.append(link("Add your repository and apply", "#apply"), link("Try the sample run", "#sample"));
+  const why = element("p", job.quickApply
+    ? "Your saved details are already in the form. Read them and submit, here."
+    : "This listing does not take applications. You go to Northwind's site and fill its own form, again.", "caption");
+  next.append(job.quickApply ? link("Quick apply", "#quick") : link("Apply on Northwind's site", applyUrl(job)));
   return [
     row("div", "head", [
       element("h2", job.title),
       element("p", `${job.company} · ${job.location}`, "meta"),
       element("p", job.summary, "sum"),
-    ], marginHeading()),
-    row("div", "repo", [next]),
+    ], marginHeading(job)),
+    row("div", "repo", [next, why]),
     // Narrow screens show the margin heading here instead, next to the first claim.
-    row("div", "subhead", [element("h2", "Skills this job requires")], marginHeading()),
-    ...job.skills.map((skill, index) => claimRow(
-      skill,
-      `Required skill ${index + 1} of ${job.skills.length}`,
-      outcome(skill, claimed.includes(skill), proof?.results),
-    )),
+    row("div", "subhead", [element("h2", "Skills this job requires")], marginHeading(job)),
+    ...job.skills.map((skill, index) => claimRow(skill,
+      `Required skill ${index + 1} of ${job.skills.length}`, outcome(job, skill))),
   ];
 }
 
 class JobBoard {
   selectedId = null;
-  // Set below. It holds the applicant's evidence check, which agents are never given.
-  flow = null;
+  // Set below. The quick apply form, which agents are never given.
+  quick = null;
+
+  job() {
+    return JOBS.find((job) => job.id === this.selectedId) || null;
+  }
 
   getState() {
-    return structuredClone({ jobs: JOBS, selectedJobId: this.selectedId, howToApply: HOW_TO_APPLY, careerPage: CAREER_PAGE });
+    const jobs = JOBS.map((job) => ({ ...job, howToApply: applyWay(job), ...(job.quickApply ? {} : { applyUrl: applyUrl(job) }) }));
+    return structuredClone({ jobs, selectedJobId: this.selectedId, howToApply: HOW_TO_APPLY, careerPage: CAREER_PAGE });
   }
 
   selectJob(id) {
     if (!JOBS.some((job) => job.id === id)) return { ok: false, reason: "There is no job with that id." };
     this.selectedId = id;
     this.render();
-    this.flow?.refresh();
+    this.quick?.refresh();
     return { ok: true, selectedJobId: id };
   }
 
@@ -162,12 +163,10 @@ class JobBoard {
   // The chosen job and its proof margin. It is outside the job list, so redrawing it
   // never takes focus from a job button.
   renderDetail() {
-    const job = JOBS.find((item) => item.id === this.selectedId);
-    const proof = job && this.flow?.proofFor(job.id);
-    document.querySelector("#job-detail").replaceChildren(...(job
-      ? jobDetail(job, this.flow?.claimed(job) ?? job.skills, proof) : emptyDetail()));
+    const job = this.job();
+    document.querySelector("#job-detail").replaceChildren(...(job ? jobDetail(job) : emptyDetail()));
     document.querySelector("#selection-status").textContent = job
-      ? `${job.title} selected. ${job.skills.length} skills, ${proof ? "evidence checked" : "none checked yet"}.`
+      ? `${job.title} selected. ${job.skills.length} skills, none checked yet.`
       : "";
   }
 
@@ -183,6 +182,7 @@ class JobBoard {
     add("p", `${job.company} · ${job.location}`).className = "meta";
     add("p", job.summary);
     add("p", job.skills.join(" · ")).className = "skills";
+    add("p", applyWay(job)).className = job.quickApply ? "way quick" : "way";
     const button = add("button", "");
     button.type = "button";
     button.addEventListener("click", () => {
@@ -204,6 +204,7 @@ class JobBoard {
 }
 
 const field = (id) => document.querySelector(`#${id}`);
+const SAVED_FIELDS = ["resume", "applicant-name", "applicant-email", "applicant-repo", "applicant-demo", "draft"];
 
 // The browser may refuse storage, for example when site data is blocked.
 function storage() {
@@ -214,8 +215,8 @@ function storage() {
   }
 }
 
-// The resume box and the draft box. Agents read the resume only through getProfile(),
-// write the draft only through saveDraft(), and never get the name or email fields.
+// The saved details, resume box and draft box. Agents read the resume only through getProfile(),
+// write the draft only through saveDraft(), and never get the name, email or link fields.
 class ApplicationDesk {
   // The draft that the last saveDraft() replaced, so the applicant can bring it back.
   previous = "";
@@ -289,6 +290,20 @@ class ApplicationDesk {
       : [element("p", `Your resume mentions every skill listed for ${job.title}. That is not a check of your code.`)]));
   }
 
+  async copy() {
+    const draft = field("draft").value.trim();
+    let said = "The draft box is empty.";
+    if (draft) {
+      try {
+        await globalThis.navigator.clipboard.writeText(draft);
+        said = "Draft copied.";
+      } catch {
+        said = "This browser would not copy it. Select the text and copy it yourself.";
+      }
+    }
+    field("profile-status").textContent = said;
+  }
+
   restore() {
     if (!this.previous) return;
     const draft = field("draft");
@@ -297,7 +312,7 @@ class ApplicationDesk {
   }
 
   save() {
-    const values = Object.fromEntries(["resume", "applicant-name", "applicant-email", "draft"]
+    const values = Object.fromEntries(SAVED_FIELDS
       .map((id) => [id, field(id).value]));
     let saved = true;
     try {
@@ -308,10 +323,11 @@ class ApplicationDesk {
     field("profile-status").textContent = saved
       ? "Saved in this browser."
       : "This browser would not save it. Keep a copy: it is lost when you close the page.";
+    this.page.quick?.refresh();
   }
 
   clear() {
-    for (const id of ["resume", "applicant-name", "applicant-email", "draft"]) field(id).value = "";
+    for (const id of SAVED_FIELDS) field(id).value = "";
     this.previous = "";
     field("restore-draft").hidden = true;
     field("draft-notes").replaceChildren();
@@ -330,25 +346,26 @@ class ApplicationDesk {
     } catch {
       // Nothing saved, or storage is refused.
     }
-    for (const id of ["resume", "applicant-name", "applicant-email", "draft"]) {
+    for (const id of SAVED_FIELDS) {
       if (typeof values[id] === "string") field(id).value = values[id];
       field(id).addEventListener("input", () => this.save());
     }
     field("restore-draft").addEventListener("click", () => this.restore());
+    field("copy-draft").addEventListener("click", () => this.copy());
     field("clear-profile").addEventListener("click", () => {
-      if (globalThis.confirm?.("Clear your resume, name, email, draft and repository from this browser? Links to sent applications stay.") === false) return;
+      if (globalThis.confirm?.("Clear your saved details, resume and draft from this browser? Records of submitted applications stay.") === false) return;
       this.clear();
-      this.page.flow?.clear();
+      this.page.quick?.clear();
     });
   }
 }
 
 const page = new JobBoard();
 const desk = new ApplicationDesk(page);
-export const App = { page, desk, apply: new ApplicationFlow(page, JOBS) };
-page.flow = App.apply;
+export const App = { page, desk, quick: new QuickApply(page) };
+page.quick = App.quick;
 App.page.render();
 if (typeof document !== "undefined") {
   App.desk.start();
-  App.apply.start();
+  App.quick.start();
 }

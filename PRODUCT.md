@@ -25,11 +25,12 @@ The recruiter's site checks the code itself and asks timed questions about it. N
 
 ## Operating Context
 
-Two websites on separate origins: the Provn job board and the career page of Northwind Labs, a made-up company. Each has an AI assistant that runs in the visitor's browser on the visitor's own key.
+Two websites on separate origins: the Provn job board and the career page of Northwind Labs, a made-up company. The job board also lists one job from a second made-up company, Bluepeak Systems, with no site of its own, to compare quick apply with being redirected. Each has an AI assistant that runs in the visitor's browser on the visitor's own key.
 
 ## Capabilities and Constraints
 
-- Live today: the job board lists three made-up jobs; an applicant can draft, get a one-time code, check their repository, send, take the timed interview and delete. The career site lists the same roles, and its review page shows checks, flags and answers where a person decides. A sample run needs no key or GitHub account.
+- Built (deploy pending): the job board lists four made-up jobs. The Bluepeak job has a demo Quick apply, filled from saved details and kept in the browser; nothing is sent. The Northwind jobs link to Northwind's site, whose form starts empty, takes the resume as typed or pasted text, and can be filled from Provn after the applicant approves there. On Northwind an applicant can get a one-time code, check their repository, send, take the timed interview and delete; its review page shows checks, flags and answers where a person decides. A sample run needs no key or GitHub account.
+- Only the applicant submits or sends. No agent action can, and contact details and resume text never pass through a model during the handoff.
 - Not verified: any run with a real model.
 - Plain HTML, CSS and JavaScript with no build step for the pages.
 - `public/runtime/` is copied from the upstream kit and is never edited; the chat can only be styled from outside.

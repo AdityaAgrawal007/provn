@@ -41,9 +41,13 @@ test("shows what applicants need, who decides and where to apply", () => {
   assert.equal(document.getElementById("decision").textContent, data.requirements.decision);
 });
 
-test("has no form to apply with, links to the job board and says what is kept", async () => {
+test("has its own form, empty, with a required resume text box and no file upload", async () => {
   const page = await readSite("index.html");
-  assert.doesNotMatch(page, /<(form|input|textarea)\b/);
-  assert.ok(page.includes(`href="${data.applyUrl}"`));
+  assert.match(page, /<textarea id="resume-text"[^>]* required><\/textarea>/);
+  assert.doesNotMatch(page, /type="file"/);
+  for (const [tag] of page.matchAll(/<(input|textarea)\b[^>]*>/g)) {
+    assert.doesNotMatch(tag, /\svalue=/, tag);
+    assert.match(tag, /autocomplete="off"/, tag);
+  }
   assert.match(page, /for 30 days\. Your delete link/);
 });

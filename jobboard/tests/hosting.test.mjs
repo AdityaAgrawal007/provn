@@ -63,7 +63,6 @@ test("the page may connect only to itself and the listed AI providers", async ()
     "'self'", "https://generativelanguage.googleapis.com", "https://aiplatform.googleapis.com",
     "https://openrouter.ai",
     "https://api.openai.com", "https://api.otari.ai", "https://provn-careers.provn-apply.workers.dev",
-    // `wrangler dev` for the recruiter site, used only when this page is on localhost.
   ]);
   assert.deepEqual(directives["frame-src"], ["'self'", "https://provn-careers.provn-apply.workers.dev"]);
   for (const origin of (await readSiteJson("agent-manifest.json")).allowed_peers) {
@@ -75,8 +74,10 @@ test("the page may connect only to itself and the listed AI providers", async ()
   }
 });
 
-test("the pages cannot be framed by another site", () => {
-  assert.equal(headers["/*"]["x-frame-options"], "DENY");
+test("the page and the share window cannot be framed, and the bridge still can", () => {
+  for (const name of ["/", "/index.html", "/share*"]) assert.equal(headers[name]["x-frame-options"], "DENY", name);
+  assert.equal(headers["/*"]["x-frame-options"], undefined);
+  assert.equal(headers["/bridge/*"], undefined);
 });
 
 test("every preloaded module exists", () => {

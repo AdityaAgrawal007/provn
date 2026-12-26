@@ -10,40 +10,62 @@ The idea: an AI agent helps you write a job application using only your own resu
 
 ## How it works
 
-1. An agent drafts a job application from your own resume and projects. It does not invent anything.
-2. You edit and approve the draft. Nothing is sent before you approve it.
+1. An agent tailors your resume into a draft, using only your own lines. It does not invent anything.
+2. You edit the draft. Nothing is sent or submitted unless you press the button for it.
 3. A separate recruiter site checks your code and asks timed questions about it.
 4. A human decides. No AI scores or rejects you.
 
+The demo also shows two ways of applying. **Quick apply** (the made-up Bluepeak Systems job) happens on the job board, with your saved details already in the form. **Redirect** (the Northwind Labs jobs) sends you to the company's own site, where you fill a form again by hand, or have it filled from Provn after you approve.
+
 ## What works today
+
+"Built" means it is in this repository and tested locally; the live sites may still run the previous version until the next deploy.
 
 | Part | Status |
 | --- | --- |
-| Job board with three made-up jobs | Live |
-| Assistants on both sites, on your own AI key, and the job board asking the recruiter site about roles after you allow it | Built. Tests and the official checker use a scripted model; **no real model has been run** |
+| Job board: three Northwind jobs that link to Northwind's site, and one Bluepeak "Quick apply" job | Built |
+| Quick apply: filled from saved details, reviewed and submitted by you. A demo: **nothing is sent anywhere**; a record stays in your browser | Built |
+| Northwind's application form, with a required resume text box | Built |
+| Filling Northwind's form from Provn, by button or through the two assistants | Built; checked in Brave on a local copy of both sites, without a model |
+| Assistants on both sites, on your own AI key | Built. Tests use a scripted model; **no real model has been run** |
 | Drafting from your pasted resume, quoting your own lines | Built; tested with a scripted model |
-| One-time code, code checks, review before sending, sending | Live |
-| Timed interview about your code | Live |
-| Recruiter's review page with flags and a human decision | Live |
-| Sample run with a made-up applicant (no AI key, no GitHub account) | Live, and checked end to end in a browser |
-| Delete link, and automatic deletion after 30 days | Delete checked live; the daily clean-up is covered by tests only |
+| One-time code, code checks, review before sending, sending, timed interview, review page, delete | On the server as before; the form now lives on Northwind's site |
+| Sample run with a made-up applicant (no AI key, no GitHub account) | Built, on Northwind's site |
 
-The jobs and the company are made up for this demo.
+The jobs and both companies are made up for this demo.
 
 **Known limit:** the recruiter server reads GitHub without a token unless its owner sets one. GitHub limits such calls by network address, which Cloudflare Workers share, so checks of a real repository can come back "Not checked" and give no interview questions. The sample run does not call GitHub.
 
-## Apply
+## Apply with Quick apply (Bluepeak Systems)
 
-1. Choose a job, paste your resume, and edit the draft (or write it yourself).
-2. Give your public GitHub repository and get a one-time code. Commit it as `provn-verify.txt` in the top folder.
-3. Press **Check my evidence**, then **Review application**, then **Send application**.
-4. You get three links: the timed interview, the recruiter's review page, and delete. In this demo you get the review link too, so you can see the other side. A real employer would keep it.
+1. On the job board, save your name, email and links, and paste your resume.
+2. Choose **Junior Web Developer**. The form under **Quick apply** is already filled, with your draft (or your resume) in its required resume text box.
+3. Press **Review application**, then **Submit application**. This is a demo: nothing is sent anywhere, and the record stays in your browser.
 
-To skip all that, press **Try the sample run**. Turn on **Try to cheat** to send a report that claims more than the server finds, and see it flagged.
+No code check or interview belongs to this job.
+
+## Apply on Northwind's site
+
+1. On the job board, choose a Northwind job and follow **Apply on Northwind's site**.
+2. The form there starts empty. Type your name, email, resume text (required; no files) and repository, or press **Fill from Provn**.
+3. Get a one-time code. Commit it as `provn-verify.txt` in the top folder of your repository.
+4. Press **Check my evidence**, then **Review application**, then **Send application**.
+5. You get three links: the timed interview, the recruiter's review page, and delete. In this demo you get the review link too, so you can see the other side. A real employer would keep it.
+
+To skip all that, press **Try the sample run** on Northwind's site. Turn on **Try to cheat** to send a report that claims more than the server finds, and see it flagged.
+
+## Filling Northwind's form from Provn
+
+Both ways end in a window on the Provn site that lists exactly what will be shared: your name, email, links and resume text (your draft, or your resume if there is no draft). Nothing goes until you press **Share with Northwind**, and filling never submits.
+
+- **Fill from Provn** (button, no AI key): Northwind's page opens that window itself.
+- **Through the assistants** (your AI key): ask Northwind's assistant to fill the form. After a consent card, the Northwind hiring desk asks the Provn job board agent, which has one shared action, `share_application`. The chat then shows a button that opens the Provn window.
+
+What is agent-to-agent: the fixed request ("share the applicant's saved details into the application form") and the reply (approved or cancelled). What is not: the details. They go from the Provn window to the Northwind page by `postMessage`, browser to browser, so no model, agent request or agent result carries your name, email, links or resume text. Each side accepts a message only from the other's exact origin and from the expected window.
 
 ## What the recruiter's server keeps
 
-Name, email, draft, repository and demo links, check results, the interview's code snippets and answers, how long each answer took, and tab-leave and paste counts. It is deleted after 30 days, or at once with the delete link. Link and delete tokens are stored only as hashes.
+Name, email, resume text, repository and demo links, check results, the interview's code snippets and answers, how long each answer took, and tab-leave and paste counts. It is deleted after 30 days, or at once with the delete link. Link and delete tokens are stored only as hashes.
 
 ## Try the job board
 
@@ -51,32 +73,37 @@ Name, email, draft, repository and demo links, check results, the interview's co
 2. You can read the jobs and press **Select this job** without any AI key.
 3. To use the assistant, add your own Gemini API key in the AI model settings on the page.
 4. Ask, for example, "Which jobs are open?", "How do I apply?" or "What does Northwind Labs say applicants need?"
-5. To try drafting, paste made-up or real resume text into **Your resume and projects**, then ask "Tailor my resume for the backend job."
+5. To try drafting, paste made-up or real resume text into the resume box, then ask "Tailor my resume for the backend job."
 
 ## Drafting from your resume
 
-- The resume box, your name and email, and the draft are saved in this browser only. **Clear resume and draft** removes them.
+- Your saved details, resume box and draft are kept in this browser only. **Clear saved details, resume and draft** removes them.
 - When you ask for a draft, the resume text goes to the AI provider you chose. Before that, code removes emails, phone numbers, links and the name and email you typed. This is best effort: it can miss some, and it does not remove addresses, employers or names of other people.
-- Your name and email fields are never given to an agent.
+- Your name, email and link fields are never given to an agent.
 - A second agent, `tailoring_writer`, picks a quote for each skill. Code refuses a skill your resume does not mention and a quote that is not in it, and builds the draft from your own whole lines. It checks words, not truth or meaning: a line such as "no React experience" still mentions React.
-- The draft stays on the page for you to edit. Nothing is sent.
+- The draft stays on the page for you to edit or copy. Nothing is sent from it.
 - If you paste a resume into the chat instead, it has already gone to the provider. The assistant is told to ask you to use the box.
 
-## Linked site
+## Linked sites
 
-The job board's assistant can ask the Northwind Labs hiring desk, `https://provn-careers.provn-apply.workers.dev/provn_hiring_desk`.
+Each site's assistant can ask the other's:
+
+| From | To | What the partner can do |
+| --- | --- | --- |
+| Job board | `https://provn-careers.provn-apply.workers.dev/provn_hiring_desk` | Read the roles and applicant requirements |
+| Northwind | `https://provn-jobs.provn-apply.workers.dev/provn_job_board` | Open the Provn share window described above |
 
 - A consent card shows the partner's name, its address and the first 140 characters of the request before anything is fetched. **Always allow** skips the card for partners on that host until the page is reloaded.
-- The assistant is told to keep requests under 140 characters with no personal details or resume text. The runtime does not filter requests, so check the card.
-- The partner's network runs in your browser on your key, with one read: its roles and applicant requirements. A call costs more than the card's token estimate.
+- The assistants are told to keep requests under 140 characters with no personal details or resume text. The runtime does not filter requests, so check the card.
+- The partner's network runs in your browser on your key. A call costs more than the card's token estimate.
 
 ## Try the career page
 
 1. Open https://provn-careers.provn-apply.workers.dev/.
-2. You can read the three roles and what applicants need without any AI key.
-3. The assistant there takes your own Gemini API key, and is meant to answer questions such as "What skills does the backend role need?"
+2. You can read the three roles, fill the form and run the sample without any AI key.
+3. The assistant there takes your own Gemini API key. It answers questions such as "What skills does the backend role need?" and can ask Provn to fill the form.
 
-To apply, use the job board. The career site's server (a Cloudflare Worker with a D1 database) checks the code and runs the interview.
+The career site's server (a Cloudflare Worker with a D1 database) checks the code and runs the interview.
 
 ## Using a Google Cloud Agent Platform key
 
@@ -92,9 +119,9 @@ The key and the project ID are saved in your browser and sent to Google, not to 
 
 ## Where the AI runs, and who pays
 
-An "agent" here is an AI model that can use a few actions the page offers. The job board's can read the job list, select a job, read your stripped resume text and write the draft box. None sends anything to an employer: getting a code, checking and sending happen only when you press a button. The career page's has one: read the roles and what applicants need.
+An "agent" here is an AI model that can use a few actions the page offers. The job board's can read the job list, select a job, read your stripped resume text and write the draft box. Northwind's can read the roles and what applicants need. Neither can submit, send, get a code or run a check.
 
-The career page also offers that read to the job board's web address, and to no other.
+Across sites, the job board is offered Northwind's roles read, and Northwind is offered the job board's share action, which only opens a window where you decide. Each is offered to that one web address and no other.
 
 - Each assistant runs in your browser, on your own AI key. The site pays for no model and has no AI proxy.
 - Your messages and the page's data go to the AI provider you choose. Gemini is the default.
@@ -119,18 +146,18 @@ node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs jobboard/
 node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs recruiter/public --port 8788
 ```
 
-To run the whole flow locally, start the recruiter Worker with a local database, and the job board, in two terminals:
+To run the whole flow locally, start the recruiter Worker with a local database on port 8787, and the job board on port 8080, in two terminals:
 
 ```sh
 npx wrangler d1 execute provn-careers --local -c recruiter/wrangler.jsonc --file recruiter/schema.sql
-npx wrangler dev -c recruiter/wrangler.jsonc --port 8787 --var ALLOWED_ORIGIN:http://localhost:8080
+npx wrangler dev -c recruiter/wrangler.jsonc --port 8787
 ```
 
 ```sh
-node jobboard/serve_local.mjs
+node vendor/agentic-web/skills/agentify-website/scripts/serve_site.mjs jobboard/public
 ```
 
-`serve_local.mjs` lets the page connect to `localhost:8787`, which the published page does not allow.
+On `localhost`, **Apply on Northwind's site** and **Fill from Provn** use these two ports. The assistants' calls to each other still name the live sites.
 
 Run the tests for both sites. They need no AI key and call no model:
 
@@ -174,7 +201,7 @@ npx wrangler deploy -c recruiter/wrangler.jsonc
 
 Optionally give the recruiter server a GitHub token with no private access, so its GitHub calls are not rate limited: `npx wrangler secret put GITHUB_TOKEN -c recruiter/wrangler.jsonc`.
 
-The job board's address is also in `recruiter/public/roles.js`, and the recruiter's address is in `jobboard/public/api.js` and the job board's `index.html` policy. The bridge action in `recruiter/public/bridge/bridge-actions.js` names the job board's address, so change it if yours differs.
+The two addresses are written into each site: `jobboard/public/share.js` and `recruiter/public/fill.js`, `roles.js`, both `index.html` policies, both `.hocon` files and `agent-manifest.json` files (then rebuild), `recruiter/wrangler.jsonc` and `recruiter/public/bridge/bridge-actions.js`. Change them if yours differ.
 
 ## What is in the repository
 
@@ -183,8 +210,9 @@ The job board's address is also in `recruiter/public/roles.js`, and the recruite
 | `jobboard/wrangler.jsonc` | Cloudflare Worker settings for the job board |
 | `jobboard/public/index.html`, `styles.css` | The page |
 | `jobboard/public/app.js` | The jobs and the page logic |
-| `jobboard/public/apply.js`, `api.js` | Applying: code, check, review, send, links, sample run |
-| `jobboard/serve_local.mjs` | Serves the job board for a local run |
+| `jobboard/public/quick.js` | Quick apply (demo, stays in the browser) |
+| `jobboard/public/share.js`, `share.html`, `share-page.js` | The window that shares saved details with Northwind |
+| `jobboard/public/bridge/bridge-actions.js` | The share action offered to Northwind. Written by hand |
 | `jobboard/public/profile.js` | Removes contact details and checks a draft's claims |
 | `jobboard/public/site-actions.js` | The actions the agent may use |
 | `jobboard/public/site.js` | Starts the assistant |
@@ -193,6 +221,7 @@ The job board's address is also in `recruiter/public/roles.js`, and the recruite
 | `jobboard/public/agent-manifest.json`, `links.json`, `_headers` | Agent settings, linking and HTTP headers |
 | `recruiter/` | The career site, laid out like `jobboard/`, with its agent in `public/provn_hiring_desk.hocon` |
 | `recruiter/src/`, `schema.sql` | The server: API, code checks, questions, sample data, database tables |
+| `recruiter/public/apply.js`, `form.js`, `fill.js` | Northwind's application form, sending, and receiving details from Provn |
 | `recruiter/public/interview.*`, `review.*` | The applicant's interview and the recruiter's review page |
 | `docs/` | The API contract and the submission notes |
 | `recruiter/public/roles.js` | The roles and applicant requirements, used by the page and its actions |

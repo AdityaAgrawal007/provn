@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { SITE, readSite, readSiteJson } from "./harness.mjs";
+import { JOB_BOARD_ORIGIN, SITE, readSite, readSiteJson } from "./harness.mjs";
 
 // Path -> { header: value }, from Cloudflare's _headers format.
 const headers = {};
@@ -60,18 +60,19 @@ test("the page's CSP allows scripts from this site only", () => {
 
 test("the page may connect only to itself and the listed AI providers", async () => {
   assert.deepEqual(directives["connect-src"], [
-    "'self'", "https://generativelanguage.googleapis.com", "https://aiplatform.googleapis.com",
+    "'self'", JOB_BOARD_ORIGIN, "https://generativelanguage.googleapis.com", "https://aiplatform.googleapis.com",
     "https://openrouter.ai",
     "https://api.openai.com", "https://api.otari.ai",
   ]);
+  assert.deepEqual(directives["frame-src"], ["'self'", JOB_BOARD_ORIGIN]);
   const router = (await readSiteJson("agent-manifest.json")).llm_router;
   for (const url of [router.base_url, router.byok_router]) {
     assert.ok(directives["connect-src"].includes(new URL(url).origin), `The CSP blocks ${url}.`);
   }
 });
 
-test("the interview and review pages cannot be framed, and the bridge still can", () => {
-  for (const name of ["/interview*", "/review*"]) assert.equal(headers[name]["x-frame-options"], "DENY", name);
+test("the form, interview and review pages cannot be framed, and the bridge still can", () => {
+  for (const name of ["/", "/index.html", "/interview*", "/review*"]) assert.equal(headers[name]["x-frame-options"], "DENY", name);
   assert.equal(headers["/*"]["x-frame-options"], undefined);
 });
 

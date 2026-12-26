@@ -11,6 +11,7 @@
         "Which roles are open?",
         "What skills does the backend role need?",
         "What do I need to apply?",
+        "Fill the form from my Provn details.",
         "Can you score my application?"
       ]
     }
@@ -20,8 +21,8 @@
     "mock": false,
     "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai"
   },
-  "allowed_peers": [],
-  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Local agents and page-local actions only." },
+  "allowed_peers": ["https://provn-jobs.provn-apply.workers.dev"],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Calls only the partner sites in allowed_peers, after the visitor agrees." },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "provn_hiring_desk",

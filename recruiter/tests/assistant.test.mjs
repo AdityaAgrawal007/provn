@@ -55,15 +55,16 @@ test("asks for a key only when the visitor has to supply one", async () => {
     const { status, first } = await start(fields);
     const label = JSON.stringify(fields);
     assert.match(status, needsKey ? /Add your own AI key/ : /Assistant connected/, label);
-    assert.equal(first, needsKey ? "runtime's first message" : "I can tell you about the open roles and what you need to apply.", label);
+    assert.equal(first, needsKey ? "runtime's first message" : "I can tell you about the open roles and what you need to apply, and ask Provn to fill the form once you approve there.", label);
   }
 });
 
-test("leaves the runtime's consent and action-confirm handlers in place", async () => {
-  const onConsent = async () => "decline";
+test("passes the consent answer on unchanged and leaves the action-confirm handler", async () => {
   const onActionConfirm = async () => false;
-  const { engine } = await start({ onConsent, onActionConfirm });
-  assert.equal(engine.onConsent, onConsent);
+  document.provide("#ns-msgs .ns-consent", []);
+  document.provide("#ns-input", []);
+  const { engine } = await start({ onConsent: async () => "decline", onActionConfirm });
+  assert.equal(await engine.onConsent({}), "decline");
   assert.equal(engine.onActionConfirm, onActionConfirm);
 });
 

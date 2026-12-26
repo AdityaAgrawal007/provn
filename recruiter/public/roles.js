@@ -1,6 +1,6 @@
 // The open roles and what applicants need. The page, the assistant and the action bridge
 // all read this one module. It must not touch the page: the bridge frame has none.
-// The role ids match the ones on the job board.
+// The role ids match the Northwind ones on the job board.
 const ROLES = [
   { id: "frontend", title: "Frontend Developer", location: "Remote, India",
     summary: "Build the screens of a logistics dashboard.", skills: ["JavaScript", "React", "CSS"] },
@@ -19,15 +19,16 @@ const REQUIREMENTS = {
 
 const COMPANY = "Northwind Labs is a made-up company, created for this demo.";
 
-// Applications are sent from the job board; this site checks the code and runs the interview.
-const APPLY_URL = "https://provn-jobs.provn-apply.workers.dev/";
-const STATUS = "Apply from the Provn job board. This site checks your code and asks you about it, and a person decides.";
+// Applications are filled in and sent with the form on this site.
+const PROVN_URL = "https://provn-jobs.provn-apply.workers.dev/";
+const STATUS = "Apply with the form on this page. This site checks your code and asks you about it, and a person decides.";
 
 export function getRoleRequirements() {
   return structuredClone({
     company: COMPANY,
     status: STATUS,
-    applyUrl: APPLY_URL,
+    applyUrl: new URL("./#apply", import.meta.url).href,
+    provnUrl: PROVN_URL,
     roles: ROLES,
     requirements: REQUIREMENTS,
     pageUrl: new URL("./", import.meta.url).href,

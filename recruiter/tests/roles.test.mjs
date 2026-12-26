@@ -21,16 +21,20 @@ test("there is no document here", () => {
   assert.equal(typeof document, "undefined");
 });
 
-test("the roles match the job board's jobs", () => {
+test("the roles match the job board's Northwind jobs", () => {
   const pick = ({ id, title, location, summary, skills }) => ({ id, title, location, summary, skills });
-  assert.deepEqual(getRoleRequirements().roles.map(pick), App.page.getState().jobs.map(pick));
+  assert.deepEqual(getRoleRequirements().roles.map(pick), App.page.getState().jobs.filter((job) => !job.quickApply).map(pick));
+  for (const job of App.page.getState().jobs.filter((job) => !job.quickApply)) {
+    assert.equal(job.applyUrl, `https://provn-careers.provn-apply.workers.dev/?job=${job.id}#apply`);
+  }
 });
 
 test("the data says the company is made up and what the site cannot do", () => {
   const data = getRoleRequirements();
   assert.match(data.company, /made-up company/);
-  assert.equal(data.status, "Apply from the Provn job board. This site checks your code and asks you about it, and a person decides.");
-  assert.equal(data.applyUrl, "https://provn-jobs.provn-apply.workers.dev/");
+  assert.equal(data.status, "Apply with the form on this page. This site checks your code and asks you about it, and a person decides.");
+  assert.equal(data.applyUrl, new URL("../public/#apply", import.meta.url).href);
+  assert.equal(data.provnUrl, "https://provn-jobs.provn-apply.workers.dev/");
   assert.match(data.requirements.decision, /A human always makes the decision/);
   assert.ok(data.requirements.required.length > 0);
   assert.equal(data.pageUrl, new URL("../public/", import.meta.url).href);

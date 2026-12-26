@@ -1,15 +1,21 @@
-// Applying: the code, the check, sending, the links and the sample run, against a stub
-// server. Tests share one page and run in order, as in one browser tab.
+// Northwind's own application form: the code, the check, sending, the links and the sample
+// run, against a stub server. Tests share one page and run in order, as in one browser tab.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test, { after } from "node:test";
-import { apiBase } from "../public/api.js";
 import { SAMPLE_RUN, cheatedChecks, demoAddress, repoAddress } from "../public/apply.js";
-import { loadSite } from "./harness.mjs";
+import { BASE, readSite } from "./harness.mjs";
+import { StubDocument } from "../../jobboard/tests/stub_document.mjs";
+import { ApplicationFlow } from "../public/apply.js";
+import { getRoleRequirements } from "../public/roles.js";
+import { memoryStorage } from "../../jobboard/tests/harness.mjs";
 import { stubServer } from "./stub_server.mjs";
 
-const { App, registerActions } = await loadSite();
-const flow = App.apply;
+Object.defineProperty(globalThis, "localStorage", { value: memoryStorage(), configurable: true, writable: true });
+globalThis.document = StubDocument.fromHtml(await readSite("index.html"), `${BASE}/`);
+const flow = new ApplicationFlow(getRoleRequirements().roles);
+document.getElementById("job").value = "";
+flow.start();
 const stub = await stubServer();
 flow.base = stub.url;
 after(() => stub.close());
@@ -18,17 +24,11 @@ const box = (id) => document.getElementById(id);
 const type = (id, value) => { box(id).value = value; box(id).dispatch("input"); };
 const texts = (node) => [node.textContent, ...node.children.flatMap((child) => texts(child))].filter(Boolean);
 const shown = (id) => texts(box(id)).join("\n");
-const margin = () => shown("job-detail");
+const results = () => shown("check-summary");
 const posts = (path) => stub.requests.filter((request) => request.method === "POST" && request.url === path);
 const settled = async () => { while (flow.busy) await new Promise((resolve) => setTimeout(resolve, 5)); };
 const buttons = (dialog) => Object.fromEntries(dialog.querySelectorAll("button").map((button) => [button.textContent, button]));
 const REPO = "https://github.com/asha-demo/tracker";
-
-test("the live server is used except when the page is on this computer", () => {
-  assert.equal(apiBase(undefined), "https://provn-careers.provn-apply.workers.dev");
-  assert.equal(apiBase({ hostname: "provn-jobs.provn-apply.workers.dev" }), "https://provn-careers.provn-apply.workers.dev");
-  for (const hostname of ["localhost", "127.0.0.1"]) assert.equal(apiBase({ hostname }), "http://localhost:8787");
-});
 
 test("only GitHub repositories and public https demos are accepted", () => {
   assert.equal(repoAddress(` ${REPO}.git `), REPO);
@@ -43,18 +43,20 @@ test("only GitHub repositories and public https demos are accepted", () => {
 });
 
 test("empty boxes are explained and nothing is requested", async () => {
-  assert.match(shown("claimed-skills"), /Choose a job first/);
+  assert.match(shown("claimed-skills"), /Choose a role first/);
   assert.equal(box("sent-empty").hidden, false);
   assert.equal(flow.openReview(), null);
-  assert.match(box("send-status").textContent, /Choose a job/);
+  assert.match(box("send-status").textContent, /Choose a role/);
   assert.match(box("send-status").textContent, /Type your name/);
+  assert.match(box("send-status").textContent, /resume text is required/);
   await flow.getCode();
   assert.match(box("code-status").textContent, /https:\/\/github\.com\/your-name/);
   assert.equal(stub.requests.length, 0);
 });
 
 test("gets a one-time code and says where to put it", async () => {
-  App.page.selectJob("backend");
+  box("job").value = "backend";
+  box("job").dispatch("change");
   type("repo-url", REPO);
   await flow.getCode();
   assert.deepEqual(posts("/api/code")[0].body, { repoUrl: REPO });
@@ -63,21 +65,21 @@ test("gets a one-time code and says where to put it", async () => {
   assert.match(box("code-help").textContent, /provn-verify\.txt/);
 });
 
-test("the check fills the proof margin with the server's results", async () => {
+test("the check shows the server's results", async () => {
   await flow.check();
   assert.deepEqual(posts("/api/precheck")[0].body,
     { jobId: "backend", repoUrl: REPO, codeId: "code-1", claimedSkills: ["Python", "FastAPI", "SQL"] });
-  const text = margin();
+  const text = results();
   assert.match(text, /Passed: The code uses Python/);
-  assert.match(text, /Failed: The code uses FastAPI: .* — No FastAPI route was found\./);
-  assert.match(text, /Not checked: The code uses SQL: .* — GitHub did not answer\./);
-  assert.match(shown("check-summary"), /fork/);
+  assert.match(text, /Failed: The code uses FastAPI\. No FastAPI route was found\./);
+  assert.match(text, /Not checked: The code uses SQL\. GitHub did not answer\./);
+  assert.match(text, /fork/);
   assert.match(box("check-status").textContent, /Nothing was sent/);
 });
 
 test("changing the repository clears old results and the code", () => {
   type("repo-url", `${REPO}-two`);
-  assert.doesNotMatch(margin(), /Passed:/);
+  assert.doesNotMatch(results(), /Passed:/);
   assert.equal(box("code-box").hidden, true);
   type("repo-url", REPO);
   assert.equal(box("code-box").hidden, false);
@@ -86,7 +88,7 @@ test("changing the repository clears old results and the code", () => {
 const fill = () => {
   type("applicant-name", "Asha Rao");
   type("applicant-email", "asha@example.com");
-  type("draft", "Application for Backend Developer\n- Python: Built a tracking API");
+  type("resume-text", "Application for Backend Developer\n- Python: Built a tracking API");
 };
 
 test("nothing is sent until the applicant presses Send application", async () => {
@@ -108,6 +110,7 @@ test("a press sends the application and keeps the three links", async () => {
   await settled();
   const [{ body }] = posts("/api/applications");
   assert.equal(body.name, "Asha Rao");
+  assert.match(body.draft, /Built a tracking API/, "The resume text is sent as the draft field.");
   assert.equal(body.sample, undefined);
   assert.deepEqual(body.claimedChecks.skills.map((item) => item.status), ["passed", "failed", "not_checked"]);
   const kept = JSON.parse(localStorage.getItem("provn-sent-v1"));
@@ -171,7 +174,7 @@ test("server errors and an unreachable server are explained", async () => {
 });
 
 test("the sample run needs no key, sends sample:true and leaves the applicant's boxes", async () => {
-  const before = [box("applicant-name").value, box("draft").value, box("repo-url").value];
+  const before = [box("applicant-name").value, box("resume-text").value, box("repo-url").value];
   box("sample-open").dispatch("click");
   assert.equal(box("sample-panel").hidden, false);
   assert.equal(box("sample-draft").textContent, SAMPLE_RUN.draft);
@@ -185,20 +188,22 @@ test("the sample run needs no key, sends sample:true and leaves the applicant's 
   assert.equal(flow.entries[0].sample, true);
   assert.match(shown("sent-list"), /\(sample\)/);
   assert.match(shown("sample-results"), /Failed: The code uses FastAPI/);
-  assert.deepEqual([box("applicant-name").value, box("draft").value, box("repo-url").value], before);
+  assert.deepEqual([box("applicant-name").value, box("resume-text").value, box("repo-url").value], before);
 });
 
-test("no agent action can send, check or get a code, or see contact details or links", async () => {
+test("the form keeps only the one-time code, so it starts empty next time", () => {
+  const kept = [...localStorage.items.keys()].sort();
+  assert.deepEqual(kept, ["provn-code-v1", "provn-sent-v1"]);
+  assert.doesNotMatch(localStorage.getItem("provn-code-v1"), /Asha|example\.com|tracking API/);
+});
+
+test("this site's one agent action is a read that never sees the form", async () => {
+  const { registerActions } = await import("../public/site-actions.js");
   const definitions = [];
   registerActions({ register: (definition) => definitions.push(definition) });
-  assert.deepEqual(definitions.map((item) => item.name), ["get_job_board", "select_job", "get_profile", "save_draft"]);
-  type("resume", "Asha Rao\nasha@example.com\n- Built a tracking API in Python");
+  assert.deepEqual(definitions.map((item) => item.name), ["get_role_requirements"]);
   const count = stub.requests.length;
-  const results = [];
-  for (const { name, execute } of definitions) {
-    results.push(await execute(name === "select_job" ? { id: "backend" }
-      : { jobId: "backend", claims: [{ skill: "Python", evidence: "Built a tracking API in Python" }] }));
-  }
+  const result = await definitions[0].execute({});
   assert.equal(stub.requests.length, count);
-  assert.doesNotMatch(JSON.stringify(results), /Asha|example\.com|manage-token|int-token|rev-token|provn-abc123/);
+  assert.doesNotMatch(JSON.stringify(result), /Asha|example\.com|manage-token|int-token|rev-token|provn-abc123|tracking API/);
 });

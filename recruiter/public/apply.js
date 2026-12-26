@@ -1,9 +1,44 @@
-// Applying: the one-time code, the evidence check, sending, the links that come back and the
-// sample run. Everything here starts from a button the applicant presses. No agent action
-// calls this file, and it gives agents nothing.
-import { ApiError, apiBase, request } from "./api.js";
+// Applying, on Northwind's own form: the one-time code, the evidence check, sending, the
+// links that come back and the sample run. Everything here starts from a button the
+// applicant presses. No agent action calls this file, and it gives agents nothing.
 
-const FORM_KEY = "provn-apply-v1";
+// An error whose message is fit to show to the applicant.
+export class ApiError extends Error {
+  constructor(message, status = 0) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request(base, method, path, body) {
+  let response;
+  try {
+    response = await fetch(`${base}${path}`, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: "omit",
+      signal: AbortSignal.timeout(45000),
+    });
+  } catch {
+    throw new ApiError("Northwind Labs could not be reached. Check your connection and try again in a minute.");
+  }
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    // Not JSON. Reported below.
+  }
+  if (!response.ok) {
+    const said = typeof data?.error === "string" ? data.error : "";
+    throw new ApiError(said || `Northwind Labs answered with an error (${response.status}). Try again later.`, response.status);
+  }
+  if (!data || typeof data !== "object") throw new ApiError("Northwind Labs sent an answer this page could not read.");
+  return data;
+}
+
+// Only the one-time code is kept: the form starts empty every time.
+const CODE_KEY = "provn-code-v1";
 const SENT_KEY = "provn-sent-v1";
 
 // The sample run: a made-up applicant and a draft written in advance. No AI, no GitHub.
@@ -131,7 +166,8 @@ export function resultList(results) {
 }
 
 export class ApplicationFlow {
-  base = apiBase();
+  // The API is on this site's own origin.
+  base = "";
   // The one-time code, with the repository it was given for.
   code = null;
   // The last evidence check, and the answers it was made for.
@@ -143,13 +179,12 @@ export class ApplicationFlow {
   // Sent applications, newest first.
   entries = [];
 
-  constructor(page, jobs) {
-    this.page = page;
+  constructor(jobs) {
     this.jobs = jobs;
   }
 
   job() {
-    return this.jobs.find((job) => job.id === this.page.selectedId) || null;
+    return this.jobs.find((job) => job.id === field("job").value) || null;
   }
 
   claimed(job = this.job()) {
@@ -165,41 +200,30 @@ export class ApplicationFlow {
 
   // What an evidence check depends on. A change here makes the old results out of date.
   signature() {
-    return JSON.stringify([this.page.selectedId, repoAddress(field("repo-url").value),
+    return JSON.stringify([field("job").value, repoAddress(field("repo-url").value),
       demoAddress(field("demo-url").value), this.liveCode()?.codeId, this.claimed()]);
   }
 
-  // The results to draw in the proof margin for this job, or null.
+  // The results of the last check of what is in the boxes now, or null.
   proofFor(jobId) {
     return this.proof?.jobId === jobId && this.proof.signature === this.signature() ? this.proof : null;
   }
 
   // Redraw everything that follows from the chosen job and the boxes.
   refresh() {
-    if (typeof document === "undefined") return;
     this.drawSkills();
     this.drawCode();
     this.drawSummary();
   }
 
   changed() {
-    this.persist();
     this.drawCode();
     if (this.proof && this.proof.signature !== this.signature()) {
       this.proof = null;
       say("check-status", "Something changed, so the earlier results were cleared. Check your evidence again.");
-      this.page.renderDetail();
+      say("send-status", "");
     }
     this.drawSummary();
-  }
-
-  persist() {
-    write(FORM_KEY, {
-      repoUrl: field("repo-url").value,
-      demoUrl: field("demo-url").value,
-      code: this.code,
-      unclaimed: [...this.unclaimed],
-    });
   }
 
   drawSkills() {
@@ -207,7 +231,7 @@ export class ApplicationFlow {
     const job = this.job();
     if (!job) {
       this.skillsFor = null;
-      box.replaceChildren(element("p", "Choose a job first. Its skills appear here.", "caption"));
+      box.replaceChildren(element("p", "Choose a role first. Its skills appear here.", "caption"));
       return;
     }
     // Keep the same boxes while the job is the same, so keyboard focus stays.
@@ -222,7 +246,6 @@ export class ApplicationFlow {
         if (input.checked) this.unclaimed.delete(`${job.id}:${skill}`);
         else this.unclaimed.add(`${job.id}:${skill}`);
         this.changed();
-        this.page.renderDetail();
       });
       label.append(input, element("span", skill));
       return label;
@@ -243,32 +266,29 @@ export class ApplicationFlow {
       + (Number.isNaN(until.getTime()) ? "" : ` The code works until ${until.toLocaleString()}.`));
   }
 
-  // The demo result and the warnings, which belong to no single skill.
+  // What the last check found.
   drawSummary() {
-    const proof = this.proofFor(this.page.selectedId);
+    const proof = this.proofFor(field("job").value);
     const box = field("check-summary");
     if (!proof) {
       box.replaceChildren();
       return;
     }
-    const { demo, warnings } = proof.results;
-    box.replaceChildren(
-      element("p", `Demo: ${STATUS_WORDS[demo.status].toLowerCase()}. ${demo.detail}`.trim()),
-      ...warnings.map((warning) => element("p", `Warning: ${warning}`)),
-    );
+    box.replaceChildren(resultList(proof.results),
+      ...proof.results.warnings.map((warning) => element("p", `Warning: ${warning}`)));
   }
 
   // The boxes that need fixing, as [id, sentence].
   problems({ forSend }) {
     const found = [];
     const job = this.job();
-    if (!job) found.push(["jobs", "Choose a job from the open jobs."]);
+    if (!job) found.push(["job", "Choose a role."]);
     if (forSend) {
       if (!field("applicant-name").value.trim()) found.push(["applicant-name", "Type your name."]);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field("applicant-email").value.trim())) {
         found.push(["applicant-email", "Type an email address Northwind Labs can reach you at."]);
       }
-      if (!field("draft").value.trim()) found.push(["draft", "Your draft is empty. Write it, or ask the assistant to draft it."]);
+      if (!field("resume-text").value.trim()) found.push(["resume-text", "Your resume text is required."]);
     }
     if (!repoAddress(field("repo-url").value)) {
       found.push(["repo-url", "Give the repository as https://github.com/your-name/your-project."]);
@@ -318,6 +338,7 @@ export class ApplicationFlow {
         throw new ApiError("Northwind Labs sent no code. Try again later.");
       }
       this.code = { repoUrl, codeId: data.codeId, code: data.code, file: String(data.file || "provn-verify.txt"), expiresAt: data.expiresAt };
+      write(CODE_KEY, this.code);
       this.changed();
       say("code-status", "Here is your code. Add it to your repository, then check your evidence.");
     });
@@ -346,9 +367,8 @@ export class ApplicationFlow {
         return;
       }
       this.proof = { jobId: body.jobId, signature, results: readResults(data.results) };
-      this.page.renderDetail();
       this.drawSummary();
-      say("check-status", "Checked. The results are in the proof margin beside each skill. Nothing was sent as an application.");
+      say("check-status", "Checked. The results are below. Nothing was sent as an application.");
     });
   }
 
@@ -361,7 +381,7 @@ export class ApplicationFlow {
       ...evidence,
       name: field("applicant-name").value.trim(),
       email: field("applicant-email").value.trim(),
-      draft: field("draft").value.trim(),
+      draft: field("resume-text").value.trim(),
       ...(claimedChecks ? { claimedChecks } : {}),
     };
   }
@@ -384,15 +404,15 @@ export class ApplicationFlow {
     heading.tabIndex = -1;
     const list = element("dl");
     for (const [name, value] of [
-      ["Job", `${job.title}, ${job.company}`],
+      ["Role", job.title],
       ["Name", body.sample ? `${body.name} (made up)` : body.name],
       ["Email", body.email],
       ["Repository", body.repoUrl],
       ["Demo", body.demoUrl || "None"],
       ["Skills you claim", body.claimedSkills.join(", ")],
     ]) list.append(element("dt", name), element("dd", value));
-    const nodes = [heading, list, element("h3", "Draft"), element("pre", body.draft),
-      element("p", "This goes to the Northwind Labs server (a made-up company). Northwind checks the repository itself. It keeps your name, email, draft, links, check results, interview answers, timing and tab and paste counts for 30 days, or until you use your delete link.")];
+    const nodes = [heading, list, element("h3", "Resume text"), element("pre", body.draft),
+      element("p", "This goes to the Northwind Labs server (a made-up company). Northwind checks the repository itself. It keeps your name, email, resume text, links, check results, interview answers, timing and tab and paste counts for 30 days, or until you use your delete link.")];
     if (cheat) {
       nodes.push(element("p", `Try to cheat is on: the report of checks sent with this says every check passed, and adds ${INVENTED_SKILL}, which nobody checked. Northwind runs the checks again and flags the difference.`, "cheat-note"));
     }
@@ -511,37 +531,15 @@ export class ApplicationFlow {
     });
   }
 
-  // Empties the boxes of this part. The links to sent applications stay.
-  clear() {
-    field("repo-url").value = "";
-    field("demo-url").value = "";
-    field("cheat").checked = false;
-    this.code = null;
-    this.proof = null;
-    this.unclaimed.clear();
-    this.skillsFor = null;
-    for (const id of ["code-status", "check-status", "send-status"]) say(id, "");
-    try {
-      globalThis.localStorage.removeItem(FORM_KEY);
-    } catch {
-      // Storage is refused.
-    }
-    this.page.renderDetail();
-    this.refresh();
-  }
-
   start() {
-    const stored = read(FORM_KEY) || {};
-    field("repo-url").value = typeof stored.repoUrl === "string" ? stored.repoUrl : "";
-    field("demo-url").value = typeof stored.demoUrl === "string" ? stored.demoUrl : "";
-    this.code = typeof stored.code?.codeId === "string" ? stored.code : null;
-    this.unclaimed = new Set(Array.isArray(stored.unclaimed) ? stored.unclaimed : []);
+    const stored = read(CODE_KEY);
+    this.code = typeof stored?.codeId === "string" ? stored : null;
     const sent = read(SENT_KEY);
     this.entries = Array.isArray(sent) ? sent.filter((entry) => typeof entry?.manageToken === "string") : [];
-    for (const id of ["repo-url", "demo-url"]) field(id).addEventListener("input", () => {
-      const had = Boolean(this.proof);
+    for (const id of ["repo-url", "demo-url"]) field(id).addEventListener("input", () => this.changed());
+    field("job").addEventListener("change", () => {
       this.changed();
-      if (had && !this.proof) say("send-status", "");
+      this.drawSkills();
     });
     field("get-code").addEventListener("click", () => this.getCode());
     field("check-evidence").addEventListener("click", () => this.check());

@@ -9,8 +9,8 @@
   <link rel="icon" href="data:,">
   <!-- The assistant imports these one after another. Fetching them together starts it sooner. -->
   <link rel="modulepreload" href="agent-platform.js">
-  <link rel="modulepreload" href="apply.js">
-  <link rel="modulepreload" href="api.js">
+  <link rel="modulepreload" href="quick.js">
+  <link rel="modulepreload" href="share.js">
   <link rel="modulepreload" href="profile.js">
   <link rel="modulepreload" href="runtime/action-transport.js">
   <link rel="modulepreload" href="runtime/actions.js">
@@ -51,8 +51,8 @@
 <header class="bar">
   <h1>Provn</h1>
   <p class="where">Job board</p>
-  <p class="demo">Apply with proof of your work. These jobs and the company are made up for this demo.</p>
-  <a href="#sample">Sample run</a>
+  <p class="demo">Apply with proof of your work. These jobs and companies are made up for this demo.</p>
+  <a href="https://provn-careers.provn-apply.workers.dev/#sample">Sample run</a>
   <a href="#assistant">Ask the assistant</a>
 </header>
 <main class="board">
@@ -66,9 +66,7 @@
   <section id="application" class="mine" aria-labelledby="mine-heading">
     <div class="row">
       <div class="claim-side">
-        <h2 id="mine-heading">Your resume and projects</h2>
-        <label for="resume">Paste your resume and describe your projects</label>
-        <textarea id="resume" rows="10" maxlength="12000" autocomplete="off" spellcheck="false" aria-describedby="resume-note"></textarea>
+        <h2 id="mine-heading">Your saved details and resume</h2>
         <div class="pair">
           <div>
             <label for="applicant-name">Your name</label>
@@ -78,22 +76,33 @@
             <label for="applicant-email">Your email</label>
             <input id="applicant-email" type="email" maxlength="200" autocomplete="off">
           </div>
+          <div>
+            <label for="applicant-repo">GitHub repository (optional)</label>
+            <input id="applicant-repo" type="url" maxlength="200" autocomplete="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
+          </div>
+          <div>
+            <label for="applicant-demo">Demo address (optional)</label>
+            <input id="applicant-demo" type="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://your-demo.example">
+          </div>
         </div>
-        <p class="caption">Your name and email are never given to the assistant.</p>
-        <button id="clear-profile" type="button" class="plain">Clear resume and draft</button>
+        <label for="resume" class="spaced">Paste your resume and describe your projects</label>
+        <textarea id="resume" rows="10" maxlength="12000" autocomplete="off" spellcheck="false" aria-describedby="resume-note"></textarea>
+        <p class="caption">Your name, email and links are never given to the assistant.</p>
+        <button id="clear-profile" type="button" class="plain">Clear saved details, resume and draft</button>
         <p id="profile-status" class="caption" role="status"></p>
       </div>
       <div class="note">
         <h3>What leaves this browser</h3>
-        <p id="resume-note">Your resume and draft are saved in this browser. When you ask the assistant to tailor it, the resume text goes to the AI provider you choose. Northwind Labs gets your draft, name, email and repository only when you press Send application.</p>
-        <p>Before that, code removes emails, phone numbers, links, and the name and email you typed here. This is best effort: it can miss some, and it does not remove addresses. Delete anything you do not want sent.</p>
+        <p id="resume-note">Your details, resume and draft are saved in this browser. When you ask the assistant to tailor your resume, the resume text goes to the AI provider you choose. Northwind Labs' page gets your details only when you press Share in the window Provn shows you, and its server only when you press Send application there.</p>
+        <p>Before the assistant reads your resume, code removes emails, phone numbers, links, and the name and email you typed here. This is best effort: it can miss some, and it does not remove addresses. Delete anything you do not want sent.</p>
       </div>
     </div>
     <div class="row">
       <div class="claim-side">
         <label for="draft">Your draft application</label>
         <textarea id="draft" rows="10" autocomplete="off" aria-describedby="draft-status"></textarea>
-        <p id="draft-status" class="caption">Edit it as you like. Nothing is sent until you press Send application.</p>
+        <p id="draft-status" class="caption">Edit it as you like. Nothing is sent from this box.</p>
+        <button id="copy-draft" type="button" class="plain">Copy draft</button>
         <button id="restore-draft" type="button" class="plain" hidden>Swap with the previous draft</button>
       </div>
       <div class="note">
@@ -103,92 +112,45 @@
       </div>
     </div>
   </section>
-  <section id="apply" class="mine apply" aria-labelledby="apply-heading">
+  <section id="quick" class="mine" aria-labelledby="quick-heading" hidden>
     <div class="row">
       <div class="claim-side">
-        <h2 id="apply-heading">Prove it and apply</h2>
-        <label for="repo-url">GitHub repository that shows your work</label>
-        <input id="repo-url" type="url" maxlength="200" autocomplete="off" spellcheck="false" placeholder="https://github.com/your-name/your-project">
-        <label for="demo-url" class="spaced">Demo address (optional)</label>
-        <input id="demo-url" type="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://your-demo.example">
-        <fieldset>
-          <legend>Skills you claim for the chosen job</legend>
-          <div id="claimed-skills" class="ticks" tabindex="-1"></div>
-        </fieldset>
-        <button id="get-code" type="button" class="primary">Get my one-time code</button>
-        <div id="code-box" class="code-box" hidden>
-          <code id="code-value"></code>
-          <p id="code-help"></p>
+        <h2 id="quick-heading">Quick apply</h2>
+        <div class="pair">
+          <div>
+            <label for="quick-name">Name</label>
+            <input id="quick-name" type="text" maxlength="100" autocomplete="off" required>
+          </div>
+          <div>
+            <label for="quick-email">Email</label>
+            <input id="quick-email" type="email" maxlength="200" autocomplete="off" required>
+          </div>
+          <div>
+            <label for="quick-repo">GitHub repository (optional)</label>
+            <input id="quick-repo" type="url" maxlength="200" autocomplete="off" spellcheck="false">
+          </div>
+          <div>
+            <label for="quick-demo">Demo address (optional)</label>
+            <input id="quick-demo" type="url" maxlength="300" autocomplete="off" spellcheck="false">
+          </div>
         </div>
-        <p id="code-status" class="caption" role="status"></p>
+        <label for="quick-resume" class="spaced">Resume text (required)</label>
+        <textarea id="quick-resume" rows="10" maxlength="20000" autocomplete="off" spellcheck="false" required></textarea>
+        <button id="quick-review" type="button" class="primary">Review application</button>
+        <p id="quick-status" class="caption" role="status"></p>
+        <ul id="quick-list" class="sent"></ul>
       </div>
       <div class="note">
-        <h3>Why a one-time code</h3>
-        <p>Anyone can paste a link to someone else's repository. Only a person who can change yours can add the code to it.</p>
-        <ol>
-          <li>Press Get my one-time code.</li>
-          <li>In your repository, make a file named provn-verify.txt in the top folder.</li>
-          <li>Put the code in it, commit and push.</li>
-          <li>Press Check my evidence.</li>
-        </ol>
-        <p>The repository must be public.</p>
-      </div>
-    </div>
-    <div class="row">
-      <div class="claim-side">
-        <button id="check-evidence" type="button" class="primary">Check my evidence</button>
-        <p id="check-status" class="caption" role="status">A check sends your repository and demo address to Northwind Labs. It is not an application.</p>
-        <div id="check-summary"></div>
-        <label class="tick cheat"><input id="cheat" type="checkbox" autocomplete="off"><span>Try to cheat (demo switch)</span></label>
-        <p class="caption">When on, the report sent with your application claims every check passed, plus a skill nobody checked. Northwind flags it.</p>
-        <button id="review-application" type="button" class="primary">Review application</button>
-        <p id="send-status" class="caption" role="status"></p>
-      </div>
-      <div class="note">
-        <h3>Who checks and who decides</h3>
-        <p>Northwind Labs runs the checks itself and does not trust what this page reports. A difference is flagged for a person to read. A flag is a warning, not a rejection, and there is no score.</p>
-        <p>You read the whole application before it goes. The assistant cannot send it.</p>
-        <p>Northwind Labs keeps your name, email, draft, repository and demo links, check results, interview questions and answers, how long each answer took, and how often you left the tab or pasted, for 30 days. Your delete link removes them sooner.</p>
-      </div>
-    </div>
-    <div class="row">
-      <div class="claim-side">
-        <h2 id="sent-heading" tabindex="-1">Sent applications</h2>
-        <p id="sent-empty" class="caption">Nothing sent from this browser yet. Your interview, review and delete links appear here.</p>
-        <ul id="sent-list" class="sent"></ul>
-        <p id="sent-status" class="caption" role="status"></p>
-      </div>
-      <div class="note">
-        <h3>Your links</h3>
-        <p>The links are kept only in this browser. Anyone with the review link can read the application and record a decision.</p>
-        <p>In this demo you, the applicant, also get the recruiter's review link, so you can see the other side. A real employer would keep it to itself.</p>
-        <p>The interview asks about your own code, with a time limit for each question. Questions stay hidden until you start each one.</p>
-      </div>
-    </div>
-    <div class="row" id="sample">
-      <div class="claim-side">
-        <h2>Sample run</h2>
-        <p>See the whole flow with a made-up applicant. No AI key and no GitHub account needed.</p>
-        <button id="sample-open" type="button" class="plain" aria-expanded="false" aria-controls="sample-panel">Try the sample run</button>
-        <div id="sample-panel" hidden>
-          <h3 id="sample-heading" tabindex="-1">Sample: a made-up applicant for Backend Developer</h3>
-          <p class="caption">The applicant and project are made up. This draft was recorded in advance, and no assistant writes it now.</p>
-          <pre id="sample-draft"></pre>
-          <label class="tick cheat"><input id="sample-cheat" type="checkbox" autocomplete="off"><span>Try to cheat (demo switch)</span></label>
-          <button id="sample-review" type="button" class="primary">Review sample application</button>
-          <p id="sample-status" class="caption" role="status"></p>
-          <div id="sample-results"></div>
-        </div>
-      </div>
-      <div class="note">
-        <h3>What is real here</h3>
-        <p>Northwind Labs runs the same checks over bundled sample files without calling GitHub, and labels everything "sample". Your own boxes above are not touched.</p>
+        <h3>Filled from your saved details</h3>
+        <p>The resume text is your draft, or your resume when there is no draft for this job. Change anything before you submit.</p>
+        <p>This is a demo of applying on the job board itself. Bluepeak Systems is made up, and nothing is sent anywhere: the record stays in this browser.</p>
+        <p>Only you can submit. The assistant cannot.</p>
       </div>
     </div>
   </section>
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
     <h2 id="assistant-heading">Ask the application assistant</h2>
-    <p>It can tell you about these jobs, select one, draft from your resume box, and ask Northwind Labs what applicants need.</p>
+    <p>It can tell you about these jobs, select one, draft from your resume box, and ask Northwind Labs what applicants need. It cannot submit or send an application.</p>
     <p><a href="https://provn-careers.provn-apply.workers.dev/">Northwind Labs career page</a> (made-up company)</p>
     <p class="assistant-note">It runs in your browser on your own AI key. Your messages and this page's data go to the AI provider you choose below.</p>
     <p id="assistant-status" role="status">Connecting the assistant… If this message stays, you can still use the page directly.</p>

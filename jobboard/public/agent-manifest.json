@@ -56,6 +56,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_job_board", "select_job", "get_profile", "save_draft"]
+    "agentTools": ["get_job_board", "select_job", "get_profile", "save_draft", "share_application"]
   }
 }

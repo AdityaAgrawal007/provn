@@ -116,7 +116,7 @@ test("says so, and keeps the jobs usable, when the runtime cannot start", async 
   const { status } = await start({}, async () => { throw new Error("boom"); });
   assert.equal(status, "The assistant could not load. You can still use the page directly.");
   assert.equal(logged.mock.callCount(), 1);
-  assert.equal(document.getElementById("jobs").children.length, 3);
+  assert.equal(document.getElementById("jobs").children.length, 4);
 });
 
 test("the assistant section has no template text and says where data goes", async () => {

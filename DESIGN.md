@@ -220,7 +220,10 @@ White row with hairline separators; blue wash on hover; solid ultramarine with w
 The skill name with a magenta wavy underline, a leader line with a caret running to a circled "?" on the margin rule, and opposite it the status in words with an outlined check list. When a job opens the marks are written in from the left (0.5s, note delayed 0.12s); no motion under reduced-motion.
 
 ### Northwind role row
-Two columns between 2px ink rules: role facts, and a pale square panel listing each skill (800) with what is looked for. A link under the requirements leads to the job board, where applications are sent.
+Two columns between 2px ink rules: role facts, and a pale square panel listing each skill (800) with what is looked for. The application form follows the requirements: square fields in one 760px column, typed by hand, with a filled green button only for review and send.
+
+### Quick apply and share window (Provn)
+The quick apply form uses the same fields as the saved details, under a claim-column heading with its note in the margin. A job row says how it is applied to; "Quick apply" sits in a 4px outlined tag. The share window is one narrow column listing each value before a filled ultramarine "Share with Northwind" and an outlined Cancel.
 
 ### Interview and review pages (Northwind)
 One narrow column in Northwind's look. The interview shows one question at a time with its code, a countdown in words and the counts it records. The review page puts a mismatch between the two sets of check results first, in an inverted block, then flags, checks, answers and the decision. Sample data is labelled in a bordered box.
