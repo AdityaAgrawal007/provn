@@ -219,7 +219,7 @@ test("the front agent delegates drafting, and the writer never sees name, email 
   const receipt = model.toolResults(3).at(-1);
   assert.deepEqual(receipt.result.savedSkills, ["Python"]);
   assert.deepEqual(receipt.result.rejected, [{ skill: "FastAPI", reason: "Your resume does not mention FastAPI." }]);
-  assert.match(document.getElementById("draft").value, /- Python: Built a tracking API in Python/);
+  assert.match(document.getElementById("draft").value, /- Built a tracking API in Python/);
   assert.doesNotMatch(document.getElementById("draft").value, /FastAPI/);
 });
 

@@ -153,7 +153,7 @@ async function precheck(context) {
   const demoUrl = parseDemoUrl(body.demoUrl);
   const claimedSkills = parseSkills(body.claimedSkills);
   await limit(context, "precheck");
-  const code = await findCode(context, body.codeId, repoUrl);
+  const code = body.codeId ? await findCode(context, body.codeId, repoUrl) : undefined;
   const { results } = await check(context, { repoUrl, code, claimedSkills, demoUrl });
   return { results };
 }
@@ -183,7 +183,7 @@ async function apply(context) {
     fetcher = data.fetch;
     if (!claimedSkills.length) claimedSkills = data.application.claimedSkills;
   } else {
-    code = await findCode(context, body.codeId, repoUrl);
+    code = body.codeId ? await findCode(context, body.codeId, repoUrl) : undefined;
   }
 
   // The browser's claimedChecks are never trusted: the checks run again here.

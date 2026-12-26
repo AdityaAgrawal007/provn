@@ -11,7 +11,7 @@ const ROLES = [
 ];
 
 const REQUIREMENTS = {
-  required: ["A public GitHub repository that you control, with code in JavaScript, TypeScript or Python."],
+  required: ["A public GitHub repository of your work, with code in JavaScript, TypeScript or Python."],
   optional: ["A link to a live demo."],
   later: "Later in the process you get 2 or 3 timed questions about your own code, about 3 minutes each.",
   decision: "A human always makes the decision. No AI scores or rejects applicants.",

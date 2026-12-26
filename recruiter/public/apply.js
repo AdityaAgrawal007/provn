@@ -135,6 +135,9 @@ export function readResults(results) {
   };
 }
 
+// Turned off for now: the form asks for no one-time code. Set to true to ask again.
+export const OWNERSHIP_CHECK = false;
+
 // A skill no job asks for, which the cheat switch claims as passed.
 const INVENTED_SKILL = "Kubernetes";
 
@@ -296,7 +299,7 @@ export class ApplicationFlow {
     const demo = field("demo-url").value.trim();
     if (demo && !demoAddress(demo)) found.push(["demo-url", "The demo address must be a public https address, or leave it empty."]);
     if (job && !this.claimed(job).length) found.push(["claimed-skills", "Tick at least one skill you claim."]);
-    if (!found.length && !this.liveCode()) {
+    if (OWNERSHIP_CHECK && !found.length && !this.liveCode()) {
       found.push(["get-code", "Get a one-time code for this repository first."]);
     }
     return found;
@@ -350,7 +353,7 @@ export class ApplicationFlow {
     return {
       jobId: this.job().id,
       repoUrl: repoAddress(field("repo-url").value),
-      codeId: this.liveCode().codeId,
+      codeId: this.liveCode()?.codeId,
       ...(demoUrl ? { demoUrl } : {}),
       claimedSkills: this.claimed(),
     };

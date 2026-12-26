@@ -1,5 +1,5 @@
 // The job board page. The buttons and the assistant both use App.page and App.desk.
-import { checkClaims, checkProject, mentions, stripPersonal } from "./profile.js";
+import { checkClaims, checkProject, mentions, readSections, stripPersonal } from "./profile.js";
 import { QuickApply, element } from "./quick.js";
 import { STORE_KEY, northwindOrigin } from "./share.js";
 
@@ -10,7 +10,7 @@ const HOW_TO_APPLY = {
     "Under 'Your saved details', save your name, email and links, and paste your resume and projects. They are saved only in this browser.",
     "Ask the assistant to tailor your resume for one job. The draft box gets that job's skills, your most relevant project and lines quoted from your resume. Edit it yourself.",
     "Bluepeak Systems (Quick apply): choose the job, check the form already filled under 'Quick apply', press 'Review application', then 'Submit application'. It is a demo: nothing is sent anywhere.",
-    "Northwind Labs roles: press 'Apply on Northwind's site'. There you fill its form again, by hand or with 'Fill from Provn', get a one-time code, check your repository, send, and take a timed interview.",
+    "Northwind Labs roles: press 'Apply on Northwind's site'. There you fill its form again, by hand or with 'Fill from Provn', check your repository, send, and take a timed interview.",
   ],
   status: "Only you can submit or send an application: the assistant cannot. No AI key? Northwind's site has a sample run.",
 };
@@ -60,7 +60,7 @@ function outcome(job, skill) {
   return job.quickApply
     ? { word: "Not checked", aside: "Bluepeak asks for no check", texts: ["No code check or interview for this job"] }
     : { word: "Not checked yet", aside: "Checked on Northwind's site", texts: ["The repository exists and is public",
-      "A one-time code Northwind gives you appears in it", `The code uses ${skill}: ${LOOKS_FOR[skill] || "files that use it"}`] };
+ `The code uses ${skill}: ${LOOKS_FOR[skill] || "files that use it"}`] };
 }
 
 // A claim with its query mark, joined to its checks in the margin.
@@ -105,7 +105,7 @@ function emptyDetail() {
     ], marginHeading()),
     claimRow("A skill you claim", "Every required skill gets its own mark, like this one.",
       { word: "Not checked yet", aside: "Choose a job",
-        texts: ["The repository exists and is public", "A one-time code appears in it", "The code uses that skill"] }),
+        texts: ["The repository exists and is public", "The code uses that skill"] }),
   ];
 }
 
@@ -272,20 +272,30 @@ class ApplicationDesk {
       const reasons = rejected.map((item) => item.reason).join(" ") || "There were no claims to save.";
       return { ok: false, reason: `The draft box was not changed. ${reasons}`, rejected, missingSkills };
     }
-    // One bullet for each passage, with every skill it supports.
-    const passages = new Map();
-    for (const { skill, passage } of accepted) passages.set(passage, [...new Set([...(passages.get(passage) || []), skill])]);
     const draft = field("draft");
     if (draft.value.trim()) this.previous = draft.value;
+    // Two sections, Skills and Projects, built only from the applicant's own lines.
+    const matched = job.skills.filter((skill) => accepted.some((item) => item.skill === skill));
+    const { projects, skills: listed } = readSections(resume);
+    const otherSkills = listed.filter((item) => !job.skills.some((skill) => mentions(item, skill)));
+    const score = (block) => job.skills.filter((skill) => mentions(block.join(" "), skill)).length
+      + (block[0] === picked.title ? 100 : 0);
+    const ordered = [...projects].sort((a, b) => score(b) - score(a));
+    if (picked.title && !ordered.some((block) => block[0] === picked.title)) ordered.unshift([picked.title]);
+    const used = ordered.flat().join("\n");
+    const extra = [...new Set(accepted.map((item) => item.passage))].filter((passage) => !used.includes(passage));
     draft.value = [
       `Application for ${job.title}, ${job.company}`,
       "",
-      `${SKILLS_LINE}${job.skills.filter((skill) => accepted.some((item) => item.skill === skill)).join(", ")}`,
+      "SKILLS",
+      `${SKILLS_LINE}${matched.join(", ")}`,
+      ...(otherSkills.length ? [`Other skills: ${otherSkills.join(", ")}`] : []),
       "",
-      ...(picked.title ? [PROJECT_LINE, picked.title, ""] : []),
-      "From my resume and projects:",
-      ...[...passages].map(([passage, skills]) => `- ${skills.join(", ")}: ${passage}`),
-    ].join("\n");
+      "PROJECTS",
+      ...(picked.title ? [PROJECT_LINE] : []),
+      ...ordered.flatMap((block) => [...block, ""]),
+      ...(extra.length ? ["Also from my resume:", ...extra.map((passage) => `- ${passage}`)] : []),
+    ].join("\n").trim();
     field("restore-draft").hidden = !this.previous;
     this.page.selectJob(job.id);
     this.save();

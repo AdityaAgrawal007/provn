@@ -158,3 +158,29 @@ export function checkClaims(resume, claims, hidden = {}, projectLine = -1) {
   }
   return { accepted, rejected };
 }
+
+// The resume's own skills list and project blocks, line for line. A project is its title
+// line and the lines under it, up to a blank line, a heading or the next title.
+export function readSections(resume) {
+  const skills = [];
+  const projects = [];
+  let section = "";
+  let block = null;
+  for (const raw of String(resume).split(/\r?\n/)) {
+    const line = raw.trim();
+    const heading = HEADING.exec(tidy(line));
+    if (heading || !line) {
+      if (heading) section = heading[1].toLowerCase();
+      block = null;
+      continue;
+    }
+    if (section.startsWith("skill") || SKILLS_LABEL.test(tidy(line))) {
+      skills.push(...tidy(line).replace(/^[^:]{1,30}:\s*/, "").split(/[,;|]/).map((item) => item.trim()).filter(Boolean));
+    } else if (section.startsWith("project")) {
+      const bullet = BULLET.test(raw);
+      if (!block || (!bullet && block.length > 1 && BULLET.test(block.at(-1)))) projects.push(block = [line]);
+      else block.push(line);
+    }
+  }
+  return { skills: [...new Set(skills)], projects };
+}

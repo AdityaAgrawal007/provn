@@ -94,6 +94,8 @@
       <div id="claimed-skills" class="ticks" tabindex="-1"></div>
     </fieldset>
 
+    <p class="hint">This demo does not check that the repository is yours.</p>
+    <div hidden>
     <h3>Prove the repository is yours</h3>
     <p>Get a one-time code, put it in a file named provn-verify.txt in the top folder of your public repository, commit, push, then check your evidence.</p>
     <p><button id="get-code" type="button" class="secondary">Get my one-time code</button></p>
@@ -102,6 +104,7 @@
       <p id="code-help"></p>
     </div>
     <p id="code-status" class="hint" role="status"></p>
+    </div>
     <p><button id="check-evidence" type="button" class="secondary">Check my evidence</button></p>
     <p id="check-status" class="hint" role="status">A check sends your repository and demo address to Northwind Labs. It is not an application.</p>
     <div id="check-summary" class="results"></div>

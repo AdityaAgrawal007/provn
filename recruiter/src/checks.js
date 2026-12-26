@@ -379,7 +379,7 @@ export async function runChecks({ repoUrl, code, claimedSkills, demoUrl } = {}, 
 
   const proof = entries.find((entry) => entry.path === "provn-verify.txt");
   const missingProof = "provn-verify.txt was not found at the top of the repository.";
-  if (!code) results.ownership = unchecked("No code was given to look for.");
+  if (!code) results.ownership = unchecked("Ownership of the repository is not checked in this demo.");
   else if (!proof) results.ownership = truncated ? unchecked("The file list was cut short.") : failed(missingProof);
   else if (proof.size > 4_000) results.ownership = failed("provn-verify.txt should hold only the code.");
   else {

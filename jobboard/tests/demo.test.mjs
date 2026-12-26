@@ -56,9 +56,11 @@ test("Bluepeak's draft highlights its three skills and names TailorCV, and fills
   const draft = box("draft").value;
   assert.match(draft, /Skills for this job: TypeScript, React, CSS\n/);
   assert.ok(draft.includes(`Most relevant project:\n${TAILORCV}\n`));
-  assert.ok(draft.includes("- TypeScript, React: Built the matching screens in React and TypeScript."));
-  assert.ok(draft.includes("- CSS: Styled the resume editor with CSS."));
-  assert.doesNotMatch(draft, /Python|FastAPI|SQL/);
+  assert.ok(draft.includes("- Built the matching screens in React and TypeScript."));
+  assert.ok(draft.includes("- Styled the resume editor with CSS."));
+  // A full resume: the other skills and projects follow, unhighlighted.
+  assert.match(draft, /Other skills: Python, FastAPI, SQL\n/);
+  assert.ok(draft.indexOf(TAILORCV) < draft.indexOf(AESCULAPIUS));
   assert.deepEqual(picks().slice(1), [["Skills highlighted: ", "TypeScript", "React", "CSS"], ["Project mentioned: ", TAILORCV]]);
   assert.equal(box("quick").hidden, false);
   assert.equal(box("quick-resume").value, draft);
@@ -75,9 +77,10 @@ test("Northwind Backend's draft highlights its three skills, names Aesculapius, 
   assert.equal(result.project, AESCULAPIUS);
   const draft = box("draft").value;
   assert.match(draft, /Skills for this job: Python, FastAPI, SQL\n/);
-  assert.ok(draft.includes("- Python, FastAPI: Built the claim review API in Python with FastAPI."));
-  assert.ok(draft.includes("- SQL: Wrote the SQL schema and employee lookups on PostgreSQL."));
-  assert.doesNotMatch(draft, /TypeScript|React|CSS|TailorCV/);
+  assert.ok(draft.includes("- Built the claim review API in Python with FastAPI."));
+  assert.ok(draft.includes("- Wrote the SQL schema and employee lookups on PostgreSQL."));
+  assert.match(draft, /Other skills: TypeScript, React, CSS\n/);
+  assert.ok(draft.indexOf(AESCULAPIUS) < draft.indexOf(TAILORCV));
   assert.equal(savedDetails(localStorage).fields.resume, draft);
 });
 
